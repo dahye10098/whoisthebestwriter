@@ -27,7 +27,7 @@
       <div id="modalIcon" class="text-4xl mb-2">🎭</div>
       <h3 id="modalTitle" class="text-xl font-bold text-white mb-2">알림</h3>
       <p id="modalMsg" class="text-slate-300 text-sm mb-5 whitespace-pre-line"></p>
-      <button type="button" onclick="closeModal()" class="w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl">확인</button>
+      <button type="button" id="modalCloseBtn" class="w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl">확인</button>
     </div>
   </div>
 
@@ -42,9 +42,8 @@
         <h2 class="text-xl font-bold mb-1">우리 반 무대 입장</h2>
         <p class="text-slate-400 text-sm mb-5">선생님이 알려주신 무대 코드를 입력하세요.</p>
         <input id="roomInput" type="text" maxlength="10" placeholder="무대 코드 입력"
-          onkeyup="if(event.key==='Enter') enterStage()"
           class="w-full text-center text-3xl font-black tracking-widest py-3.5 bg-slate-900 border-2 border-slate-600 focus:border-amber-400 rounded-2xl text-amber-300 outline-none mb-4 uppercase" />
-        <button type="button" onclick="enterStage()" class="w-full py-4 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-lg rounded-2xl shadow-lg">
+        <button type="button" id="enterBtn" class="w-full py-4 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-lg rounded-2xl shadow-lg">
           무대 입장하기 🚀
         </button>
       </div>
@@ -62,8 +61,8 @@
         <h1 id="topicLabel" class="text-xl sm:text-2xl font-black text-white">글쓰기 주제</h1>
       </div>
       <div class="flex gap-2">
-        <button type="button" onclick="loadStage()" class="px-3.5 py-2 bg-slate-700 hover:bg-slate-600 text-sm font-bold rounded-xl">🔄 새로고침</button>
-        <button type="button" onclick="leaveStage()" class="px-3.5 py-2 bg-slate-800 hover:bg-rose-900/60 border border-slate-600 text-sm font-bold rounded-xl">나가기</button>
+        <button type="button" id="refreshBtn" class="px-3.5 py-2 bg-slate-700 hover:bg-slate-600 text-sm font-bold rounded-xl">🔄 새로고침</button>
+        <button type="button" id="leaveBtn" class="px-3.5 py-2 bg-slate-800 hover:bg-rose-900/60 border border-slate-600 text-sm font-bold rounded-xl">나가기</button>
       </div>
     </header>
 
@@ -79,9 +78,8 @@
         </div>
         <input id="inTitle" type="text" placeholder="작품 제목을 입력하세요" class="w-full px-4 py-3 bg-slate-900 border border-slate-600 rounded-xl outline-none mb-3" />
         <div class="text-right text-xs text-amber-300 font-bold mb-1" id="charCount">0자</div>
-        <textarea id="inContent" rows="7" oninput="document.getElementById('charCount').textContent=this.value.length+'자'"
-          placeholder="여기에 작품을 작성하세요." class="w-full p-4 bg-slate-900 border border-slate-600 rounded-xl outline-none mb-5"></textarea>
-        <button type="button" onclick="submitWork()" class="w-full py-4 bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-black text-lg rounded-2xl">
+        <textarea id="inContent" rows="7" placeholder="여기에 작품을 작성하세요." class="w-full p-4 bg-slate-900 border border-slate-600 rounded-xl outline-none mb-5"></textarea>
+        <button type="button" id="submitWorkBtn" class="w-full py-4 bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-black text-lg rounded-2xl">
           🎭 복면 쓰고 무대에 출품하기
         </button>
       </div>
@@ -108,7 +106,7 @@
     </section>
   </div>
 
-<script>
+  <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbw0gensqXdsU70-JA7oZd13i2_xJgIXnAl87zFCoJLk8qjXtEUSMvWdlj7r9ehJmtu7Og/exec";
     const MASKS = ["황금 가면", "신비한 달빛", "불타는 열정", "고독한 천재", "우주최강 펜촉", "새벽감성 올빼미", "전설의 만년필", "은하수 이야기꾼", "상상력 대마왕", "비밀의 도서관장", "빛나는 별빛", "바람의 음유시인", "무지개 잉크", "시간여행자", "마법의 깃털펜", "숲속의 현자", "폭풍의 문장가", "달콤한 초코", "푸른 바다 시인", "번개 손가락"];
     const STICKERS = ["👍 최고예요", "💖 감동이에요", "😂 유쾌해요", "💡 참신해요", "🔥 필력대박"];
@@ -119,34 +117,42 @@
     let scoreMap = {};
     let stickerMap = {};
 
+    function byId(id) {
+      return document.getElementById(id);
+    }
+
     function setLoading(show, msg) {
-      const box = document.getElementById("loadingBox");
-      if (msg) document.getElementById("loadingMsg").textContent = msg;
+      const box = byId("loadingBox");
+      if (msg) byId("loadingMsg").textContent = msg;
       box.classList.toggle("hidden", !show);
       box.classList.toggle("flex", show);
     }
 
     function openModal(title, msg, icon) {
-      document.getElementById("modalTitle").textContent = title;
-      document.getElementById("modalMsg").textContent = msg;
-      document.getElementById("modalIcon").textContent = icon || "🎭";
-      const m = document.getElementById("modalBox");
+      byId("modalTitle").textContent = title;
+      byId("modalMsg").textContent = msg;
+      byId("modalIcon").textContent = icon || "🎭";
+      const m = byId("modalBox");
       m.classList.remove("hidden");
       m.classList.add("flex");
     }
 
     function closeModal() {
-      const m = document.getElementById("modalBox");
+      const m = byId("modalBox");
       m.classList.add("hidden");
       m.classList.remove("flex");
     }
 
     function esc(s) {
-      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      return String(s || "")
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """);
     }
 
     async function enterStage() {
-      const code = document.getElementById("roomInput").value.trim().toUpperCase();
+      const code = byId("roomInput").value.trim().toUpperCase();
       if (!code) {
         openModal("코드 확인", "선생님이 알려주신 무대 코드를 입력해 주세요.", "🎟️");
         return;
@@ -168,21 +174,21 @@
         }
         dataCache = json;
         if (first) {
-          document.getElementById("lobbyView").classList.add("hidden");
-          document.getElementById("stageView").classList.remove("hidden");
+          byId("lobbyView").classList.add("hidden");
+          byId("stageView").classList.remove("hidden");
         }
         renderStage();
       } catch (e) {
         setLoading(false);
-        openModal("연결 오류", "서버와 통신하지 못했습니다.\n" + e.message, "⚠️");
+        openModal("연결 오류", "서버와 통신하지 못했습니다. (" + e.message + ")", "⚠️");
       }
     }
 
     function leaveStage() {
       roomId = "";
       dataCache = null;
-      document.getElementById("stageView").classList.add("hidden");
-      document.getElementById("lobbyView").classList.remove("hidden");
+      byId("stageView").classList.add("hidden");
+      byId("lobbyView").classList.remove("hidden");
     }
 
     function renderStage() {
@@ -191,37 +197,37 @@
       const evals = dataCache.evaluations || [];
       const phase = Number(st.phase || 1);
 
-      document.getElementById("roomLabel").textContent = roomId;
-      document.getElementById("titleLabel").textContent = st.title || "우리 반 글쓰기 대회";
-      document.getElementById("topicLabel").textContent = st.topic || "자유 주제";
+      byId("roomLabel").textContent = roomId;
+      byId("titleLabel").textContent = st.title || "우리 반 글쓰기 대회";
+      byId("topicLabel").textContent = st.topic || "자유 주제";
 
       ["sec1", "sec2", "sec3"].forEach(function(id) {
-        document.getElementById(id).classList.add("hidden");
+        byId(id).classList.add("hidden");
       });
-      const badge = document.getElementById("phaseBadge");
+      const badge = byId("phaseBadge");
 
       if (phase === 1) {
         badge.textContent = "1단계: 출품 중";
-        document.getElementById("sec1").classList.remove("hidden");
-        document.getElementById("workCountBadge").textContent = works.length + "편";
+        byId("sec1").classList.remove("hidden");
+        byId("workCountBadge").textContent = works.length + "편";
       } else if (phase === 2) {
         badge.textContent = "2단계: 블라인드 심사";
-        document.getElementById("sec2").classList.remove("hidden");
+        byId("sec2").classList.remove("hidden");
         renderBlind(works, st.criteria || ["주제 전달력", "표현의 참신함", "공감과 감동"]);
       } else {
         badge.textContent = "3단계: 복면 해제 완료";
-        document.getElementById("sec3").classList.remove("hidden");
+        byId("sec3").classList.remove("hidden");
         renderRank(works, evals);
       }
     }
 
     async function submitWork() {
-      const grade = document.getElementById("inGrade").value.trim();
-      const classNum = document.getElementById("inClass").value.trim();
-      const studentNum = document.getElementById("inNum").value.trim();
-      const author = document.getElementById("inAuthor").value.trim();
-      const title = document.getElementById("inTitle").value.trim();
-      const content = document.getElementById("inContent").value.trim();
+      const grade = byId("inGrade").value.trim();
+      const classNum = byId("inClass").value.trim();
+      const studentNum = byId("inNum").value.trim();
+      const author = byId("inAuthor").value.trim();
+      const title = byId("inTitle").value.trim();
+      const content = byId("inContent").value.trim();
 
       if (!grade || !classNum || !studentNum || !author || !title || !content) {
         openModal("입력 확인", "학년, 반, 번호, 이름, 제목, 본문을 모두 입력해 주세요!", "✍️");
@@ -252,9 +258,9 @@
         const json = await res.json();
         setLoading(false);
         if (json.status === "ok") {
-          document.getElementById("inTitle").value = "";
-          document.getElementById("inContent").value = "";
-          document.getElementById("charCount").textContent = "0자";
+          byId("inTitle").value = "";
+          byId("inContent").value = "";
+          byId("charCount").textContent = "0자";
           openModal("출품 완료!", "무대에 작품이 성공적으로 등록되었습니다.", "🎉");
           await loadStage();
         } else {
@@ -282,7 +288,7 @@
     }
 
     function renderBlind(works, criteria) {
-      const box = document.getElementById("blindList");
+      const box = byId("blindList");
       if (!works.length) {
         box.innerHTML = '<div class="col-span-full text-center py-10 text-slate-400">아직 출품된 작품이 없습니다.</div>';
         return;
@@ -296,19 +302,19 @@
         const criteriaHtml = criteria.map(function(c, ci) {
           const btns = [1, 2, 3, 4, 5].map(function(n) {
             const cls = sc[ci] === n ? "bg-amber-500 text-slate-950" : "bg-slate-700 text-amber-300";
-            return '<button type="button" data-wid="' + safeId + '" data-ci="' + ci + '" data-val="' + n + '" onclick="handleScoreBtn(this)" ' + (done ? "disabled" : "") + ' class="w-8 h-8 rounded-lg text-xs font-black ' + cls + '">' + n + '</button>';
+            return '<button type="button" data-action="score" data-wid="' + safeId + '" data-ci="' + ci + '" data-val="' + n + '" ' + (done ? "disabled" : "") + ' class="w-8 h-8 rounded-lg text-xs font-black ' + cls + '">' + n + '</button>';
           }).join("");
           return '<div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-300">' + esc(c) + '</span><div class="flex gap-1">' + btns + '</div></div>';
         }).join("");
 
         const stickersHtml = STICKERS.map(function(s, si) {
           const cls = stk.includes(s) ? "bg-indigo-500/40 border-indigo-400 text-white" : "bg-slate-800 border-slate-700 text-slate-300";
-          return '<button type="button" data-wid="' + safeId + '" data-si="' + si + '" onclick="handleStickerBtn(this)" ' + (done ? "disabled" : "") + ' class="px-2 py-1 rounded-full text-xs border ' + cls + '">' + s + '</button>';
+          return '<button type="button" data-action="sticker" data-wid="' + safeId + '" data-si="' + si + '" ' + (done ? "disabled" : "") + ' class="px-2 py-1 rounded-full text-xs border ' + cls + '">' + s + '</button>';
         }).join("");
 
         const actionBtn = done
           ? '<div class="py-2 bg-emerald-500/20 text-emerald-300 text-center text-sm font-bold rounded-xl">✅ 평가 완료</div>'
-          : '<button type="button" data-wid="' + safeId + '" onclick="handleEvalBtn(this)" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 font-bold text-sm rounded-xl">⭐ 평가 제출하기</button>';
+          : '<button type="button" data-action="eval" data-wid="' + safeId + '" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 font-bold text-sm rounded-xl">⭐ 평가 제출하기</button>';
 
         return '<div class="glass rounded-2xl p-5 flex flex-col justify-between">' +
           '<div>' +
@@ -325,25 +331,13 @@
       }).join("");
     }
 
-    function handleScoreBtn(btn) {
-      pickScore(btn.getAttribute("data-wid"), Number(btn.getAttribute("data-ci")), Number(btn.getAttribute("data-val")));
-    }
-
-    function handleStickerBtn(btn) {
-      pickSticker(btn.getAttribute("data-wid"), Number(btn.getAttribute("data-si")));
-    }
-
-    function handleEvalBtn(btn) {
-      sendEval(btn.getAttribute("data-wid"));
-    }
-
     async function sendEval(wid) {
       const criteria = dataCache.settings.criteria || ["주제 전달력", "표현의 참신함", "공감과 감동"];
       const sc = scoreMap[wid] || {};
       const scoresObj = {};
       for (let i = 0; i < criteria.length; i++) {
         if (!sc[i]) {
-          openModal("점수 확인", "'" + criteria[i] + "' 점수를 선택해 주세요!", "⚖️");
+          openModal("점수 확인", criteria[i] + " 점수를 선택해 주세요!", "⚖️");
           return;
         }
         scoresObj[criteria[i]] = sc[i];
@@ -381,7 +375,7 @@
     }
 
     function renderRank(works, evals) {
-      const box = document.getElementById("rankList");
+      const box = byId("rankList");
       if (!works.length) {
         box.innerHTML = '<div class="text-center py-10 text-slate-400">출품된 작품이 없습니다.</div>';
         return;
@@ -418,6 +412,27 @@
         '</div>';
       }).join("");
     }
+
+    byId("modalCloseBtn").addEventListener("click", closeModal);
+    byId("enterBtn").addEventListener("click", enterStage);
+    byId("roomInput").addEventListener("keyup", function(e) {
+      if (e.key === "Enter") enterStage();
+    });
+    byId("refreshBtn").addEventListener("click", function() { loadStage(false); });
+    byId("leaveBtn").addEventListener("click", leaveStage);
+    byId("submitWorkBtn").addEventListener("click", submitWork);
+    byId("inContent").addEventListener("input", function() {
+      byId("charCount").textContent = this.value.length + "자";
+    });
+    byId("blindList").addEventListener("click", function(e) {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      const act = btn.getAttribute("data-action");
+      const wid = btn.getAttribute("data-wid");
+      if (act === "score") pickScore(wid, Number(btn.getAttribute("data-ci")), Number(btn.getAttribute("data-val")));
+      else if (act === "sticker") pickSticker(wid, Number(btn.getAttribute("data-si")));
+      else if (act === "eval") sendEval(wid);
+    });
   </script>
 </body>
 </html>
