@@ -48,16 +48,14 @@
 </head>
 <body class="stage-spotlight min-h-screen flex flex-col">
 
-  <!-- 로딩 오버레이 -->
   <div id="loadingBox" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden flex-col items-center justify-center">
     <div class="spin mb-4"></div>
     <p id="loadingMsg" class="text-amber-300 font-bold tracking-wide">무대 조명을 켜는 중...</p>
   </div>
 
-  <!-- 커스텀 모달창 -->
   <div id="modalBox" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="glass-card gold-border rounded-3xl max-w-sm w-full p-7 text-center transform transition-all">
-      <div id="modalIcon" class="text-5xl mb-3">🎭</div>
+      <div id="modalIcon" class="inline-block px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-black mb-3">STAGE NOTICE</div>
       <h3 id="modalTitle" class="text-xl font-black text-white mb-2">알림</h3>
       <p id="modalMsg" class="text-slate-300 text-sm leading-relaxed mb-6 whitespace-pre-line"></p>
       <button type="button" id="modalCloseBtn" class="w-full py-3 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black rounded-2xl shadow-lg transition">
@@ -66,7 +64,6 @@
     </div>
   </div>
 
-  <!-- 1. 로비 화면 -->
   <div id="lobbyView" class="flex-1 flex flex-col items-center justify-center p-6">
     <div class="max-w-md w-full text-center">
       <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-extrabold tracking-widest mb-4">
@@ -95,9 +92,7 @@
     </div>
   </div>
 
-  <!-- 2. 무대 본화면 -->
   <div id="stageView" class="hidden flex-1 flex flex-col max-w-5xl w-full mx-auto p-4 sm:p-6">
-    <!-- 상단 헤더 -->
     <header class="glass-card gold-border rounded-3xl p-5 sm:p-6 mb-6 flex flex-wrap items-center justify-between gap-4">
       <div>
         <div class="flex flex-wrap items-center gap-2 mb-1.5">
@@ -121,7 +116,6 @@
       </div>
     </header>
 
-    <!-- 1단계: 글 출품 -->
     <section id="sec1" class="hidden space-y-5">
       <div class="glass-card gold-border rounded-3xl p-6 sm:p-8">
         <div class="flex items-center gap-3 mb-2">
@@ -158,7 +152,6 @@
       </div>
     </section>
 
-    <!-- 2단계: 블라인드 심사 -->
     <section id="sec2" class="hidden space-y-5">
       <div class="glass-card rounded-3xl p-5 border border-indigo-400/30 flex items-center gap-3">
         <span class="text-3xl">⚖️</span>
@@ -170,7 +163,6 @@
       <div id="blindList" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
     </section>
 
-    <!-- 3단계: 복면 해제 및 명예의 전당 -->
     <section id="sec3" class="hidden space-y-6">
       <div class="text-center py-3">
         <span class="inline-block px-4 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-extrabold mb-2">FINAL RESULT</span>
@@ -189,7 +181,7 @@
       "빛나는 별빛", "바람의 음유시인", "무지개 잉크", "시간여행자", "마법의 깃털펜",
       "숲속의 현자", "폭풍의 문장가", "달콤한 초코", "푸른 바다 시인", "번개 손가락"
     ];
-    const STICKERS = ["👍 최고예요", "💖 감동이에요", "😂 유쾌해요", "💡 참신해요", "🔥 필력대박"];
+    const STICKERS = ["최고예요", "감동이에요", "유쾌해요", "참신해요", "필력대박"];
 
     let roomId = "";
     let dataCache = null;
@@ -206,10 +198,10 @@
       box.classList.toggle("flex", show);
     }
 
-    function openModal(title, msg, icon) {
+    function openModal(title, msg, tag) {
       byId("modalTitle").textContent = title;
       byId("modalMsg").textContent = msg;
-      byId("modalIcon").textContent = icon || "🎭";
+      byId("modalIcon").textContent = tag || "STAGE NOTICE";
       const m = byId("modalBox");
       m.classList.remove("hidden");
       m.classList.add("flex");
@@ -232,7 +224,7 @@
     async function enterStage() {
       const code = byId("roomInput").value.trim().toUpperCase();
       if (!code) {
-        openModal("코드 확인", "선생님이 알려주신 무대 입장 코드를 입력해 주세요.", "🎟️");
+        openModal("코드 확인", "선생님이 알려주신 무대 입장 코드를 입력해 주세요.", "ROOM CODE");
         return;
       }
       roomId = code;
@@ -247,7 +239,7 @@
         const json = await res.json();
         setLoading(false);
         if (!json || json.status !== "ok") {
-          openModal("입장 실패", (json && json.message) || "존재하지 않는 무대 코드입니다. 다시 확인해 주세요.", "❌");
+          openModal("입장 실패", (json && json.message) || "존재하지 않는 무대 코드입니다. 다시 확인해 주세요.", "ERROR");
           return;
         }
         dataCache = json;
@@ -258,7 +250,7 @@
         renderStage();
       } catch (e) {
         setLoading(false);
-        openModal("연결 오류", "서버와 통신하지 못했습니다. (" + e.message + ")", "⚠️");
+        openModal("연결 오류", "서버와 통신하지 못했습니다. (" + e.message + ")", "NETWORK");
       }
     }
 
@@ -285,15 +277,15 @@
       const badge = byId("phaseBadge");
 
       if (phase === 1) {
-        badge.textContent = "✍️ 1단계: 출품 진행 중";
+        badge.textContent = "1단계: 출품 진행 중";
         byId("sec1").classList.remove("hidden");
         byId("workCountBadge").textContent = works.length + "편";
       } else if (phase === 2) {
-        badge.textContent = "⚖️ 2단계: 블라인드 심사";
+        badge.textContent = "2단계: 블라인드 심사";
         byId("sec2").classList.remove("hidden");
         renderBlind(works, st.criteria || ["주제 전달력", "표현의 참신함", "공감과 감동"]);
       } else {
-        badge.textContent = "🏆 3단계: 복면 해제 완료";
+        badge.textContent = "3단계: 복면 해제 완료";
         byId("sec3").classList.remove("hidden");
         renderRank(works, evals);
       }
@@ -308,7 +300,7 @@
       const content = byId("inContent").value.trim();
 
       if (!grade || !classNum || !studentNum || !author || !title || !content) {
-        openModal("입력 확인", "학년, 반, 번호, 이름, 제목, 본문을 모두 빠짐없이 입력해 주세요!", "✍️");
+        openModal("입력 확인", "학년, 반, 번호, 이름, 제목, 본문을 모두 빠짐없이 입력해 주세요!", "CHECK");
         return;
       }
 
@@ -339,14 +331,14 @@
           byId("inTitle").value = "";
           byId("inContent").value = "";
           byId("charCount").textContent = "0자";
-          openModal("출품 완료!", "무대에 작품이 성공적으로 등록되었습니다. 선생님이 심사를 시작하실 때까지 기다려 주세요!", "🎉");
+          openModal("출품 완료!", "무대에 작품이 성공적으로 등록되었습니다. 선생님이 심사를 시작하실 때까지 기다려 주세요!", "SUCCESS");
           await loadStage(false);
         } else {
-          openModal("출품 실패", json.message || "오류가 발생했습니다.", "❌");
+          openModal("출품 실패", json.message || "오류가 발생했습니다.", "ERROR");
         }
       } catch (e) {
         setLoading(false);
-        openModal("통신 오류", e.message, "⚠️");
+        openModal("통신 오류", e.message, "NETWORK");
       }
     }
 
@@ -380,13 +372,13 @@
         }).join("");
 
         const actionBtn = done
-          ? '<div class="py-2.5 bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-center text-sm font-black rounded-2xl">✅ 심사 완료</div>'
-          : '<button type="button" data-act="ev" data-w="' + safeId + '" class="w-full py-3 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white font-black text-sm rounded-2xl shadow-lg transition">⭐ 평가 제출하기</button>';
+          ? '<div class="py-2.5 bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-center text-sm font-black rounded-2xl">심사 완료</div>'
+          : '<button type="button" data-act="ev" data-w="' + safeId + '" class="w-full py-3 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white font-black text-sm rounded-2xl shadow-lg transition">평가 제출하기</button>';
 
         return '<div class="glass-card rounded-3xl p-6 flex flex-col justify-between">' +
           '<div>' +
             '<div class="flex items-center justify-between mb-3">' +
-              '<span class="px-3 py-1 bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 rounded-full text-xs font-extrabold">🎭 복면작가 ' + (idx + 1) + '호 · ' + MASKS[idx % MASKS.length] + '</span>' +
+              '<span class="px-3 py-1 bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 rounded-full text-xs font-extrabold">복면작가 ' + (idx + 1) + '호 · ' + MASKS[idx % MASKS.length] + '</span>' +
               '<span class="text-xs text-slate-400">' + (w.content || "").length + '자</span>' +
             '</div>' +
             '<h3 class="text-xl font-black text-white mb-3">' + esc(w.title) + '</h3>' +
@@ -407,7 +399,7 @@
       const scoresObj = {};
       for (let i = 0; i < criteria.length; i++) {
         if (!sc[i]) {
-          openModal("점수 확인", "'" + criteria[i] + "' 항목의 점수를 선택해 주세요!", "⚖️");
+          openModal("점수 확인", criteria[i] + " 항목의 점수를 선택해 주세요!", "SCORE");
           return;
         }
         scoresObj[criteria[i]] = sc[i];
@@ -433,14 +425,14 @@
         setLoading(false);
         if (json.status === "ok") {
           votedSet.add(wid);
-          openModal("심사 완료!", "소중한 평가가 무대에 반영되었습니다.", "⭐");
+          openModal("심사 완료!", "소중한 평가가 무대에 반영되었습니다.", "DONE");
           await loadStage(false);
         } else {
-          openModal("오류", json.message || "평가 등록에 실패했습니다.", "❌");
+          openModal("오류", json.message || "평가 등록에 실패했습니다.", "ERROR");
         }
       } catch (e) {
         setLoading(false);
-        openModal("통신 오류", e.message, "⚠️");
+        openModal("통신 오류", e.message, "NETWORK");
       }
     }
 
@@ -463,12 +455,12 @@
 
       box.innerHTML = list.map(function(w, idx) {
         const r = idx + 1;
-        const medal = r === 1 ? "👑 1위 · 제1대 복면작가왕" : r === 2 ? "🥈 2위 · 은상" : r === 3 ? "🥉 3위 · 동상" : r + "위";
+        const medal = r === 1 ? "1위 · 제1대 복면작가왕" : r === 2 ? "2위 · 은상" : r === 3 ? "3위 · 동상" : r + "위";
         const cardStyle = r === 1
           ? "border-2 border-amber-400 bg-gradient-to-br from-amber-500/10 to-slate-900/90 shadow-2xl shadow-amber-500/20"
           : "border border-slate-700";
         const badges = Object.entries(w.sm).map(function(entry) {
-          return '<span class="px-2.5 py-1 bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 rounded-full text-xs font-bold">' + entry[0] + ' ×' + entry[1] + '</span>';
+          return '<span class="px-2.5 py-1 bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 rounded-full text-xs font-bold">' + entry[0] + ' x' + entry[1] + '</span>';
         }).join(" ");
 
         return '<div class="glass-card rounded-3xl p-6 ' + cardStyle + '">' +
@@ -476,46 +468,4 @@
             '<span class="px-4 py-1.5 bg-amber-500/20 border border-amber-400/40 text-amber-300 rounded-full text-sm font-black">' + medal + '</span>' +
             '<div class="flex flex-wrap items-center gap-2">' +
               '<span class="text-xs text-slate-300 bg-slate-900/80 px-3 py-1.5 rounded-xl">총점 <b class="text-amber-300 text-base">' + w.sum + '점</b> (' + w.cnt + '명 심사)</span>' +
-              '<span class="px-3.5 py-1.5 bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 rounded-xl text-sm font-black">🎭 정체 공개: ' + esc(w.grade) + '학년 ' + esc(w.classNum) + '반 ' + esc(w.studentNum) + '번 ' + esc(w.author) + '</span>' +
-            '</div>' +
-          '</div>' +
-          '<h3 class="text-xl sm:text-2xl font-black text-white mb-3">' + esc(w.title) + '</h3>' +
-          '<p class="text-sm text-slate-200 leading-relaxed whitespace-pre-wrap bg-slate-950/75 border border-slate-800 p-4 rounded-2xl mb-3">' + esc(w.content) + '</p>' +
-          '<div class="flex flex-wrap gap-1.5">' + badges + '</div>' +
-        '</div>';
-      }).join("");
-    }
-
-    byId("modalCloseBtn").addEventListener("click", closeModal);
-    byId("enterBtn").addEventListener("click", enterStage);
-    byId("roomInput").addEventListener("keyup", function(e) {
-      if (e.key === "Enter") enterStage();
-    });
-    byId("refreshBtn").addEventListener("click", function() { loadStage(false); });
-    byId("leaveBtn").addEventListener("click", leaveStage);
-    byId("submitWorkBtn").addEventListener("click", submitWork);
-    byId("inContent").addEventListener("input", function() {
-      byId("charCount").textContent = this.value.length + "자";
-    });
-    byId("blindList").addEventListener("click", function(e) {
-      const b = e.target.closest("button");
-      if (!b) return;
-      const act = b.getAttribute("data-act");
-      const wid = b.getAttribute("data-w");
-      if (act === "sc") {
-        if (!scoreMap[wid]) scoreMap[wid] = {};
-        scoreMap[wid][Number(b.getAttribute("data-c"))] = Number(b.getAttribute("data-v"));
-        renderBlind(dataCache.works || [], dataCache.settings.criteria || ["주제 전달력", "표현의 참신함", "공감과 감동"]);
-      } else if (act === "st") {
-        const st = STICKERS[Number(b.getAttribute("data-s"))];
-        if (!stickerMap[wid]) stickerMap[wid] = [];
-        const idx = stickerMap[wid].indexOf(st);
-        if (idx >= 0) stickerMap[wid].splice(idx, 1); else stickerMap[wid].push(st);
-        renderBlind(dataCache.works || [], dataCache.settings.criteria || ["주제 전달력", "표현의 참신함", "공감과 감동"]);
-      } else if (act === "ev") {
-        sendEval(wid);
-      }
-    });
-  </script>
-</body>
-</html>
+              '<span class="px-3.5 py-1.5 bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 rounded-xl text-sm font-black">
