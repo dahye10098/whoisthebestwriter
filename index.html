@@ -27,7 +27,7 @@
     }
     .btn-main { width: 100%; background: #f59e0b; color: #111827; }
     .btn-sub { background: #374151; color: #fff; padding: 8px 12px; font-size: 13px; }
-    .btn-blue { width: 100%; background: #4f46e5; color: #fff; margin-top: 8px; }
+    .btn-blue { width: 100%; background: #4f46e5; color: #fff; margin-top: 10px; }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .badge { display: inline-block; background: #312e81; color: #c7d2fe; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: bold; }
     .content-box { background: #111827; padding: 14px; border-radius: 8px; white-space: pre-wrap; line-height: 1.6; margin: 10px 0; font-size: 14px; }
@@ -41,7 +41,7 @@
     .thumb-img { max-width: 100%; max-height: 220px; border-radius: 8px; display: block; margin-top: 8px; cursor: zoom-in; border: 1px solid #374151; }
     .zoom-hint { font-size: 12px; color: #fbbf24; margin-top: 4px; }
     .viewer-overlay {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.9); z-index: 999;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.92); z-index: 999;
       display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px;
     }
     .viewer-bar { display: flex; gap: 8px; margin-bottom: 12px; z-index: 1001; }
@@ -54,7 +54,6 @@
 </head>
 <body>
   <div class="wrap">
-    <!-- 로비 -->
     <div id="lobbyView" class="card center" style="margin-top: 40px;">
       <h1 class="gold">복면작가</h1>
       <p class="sub">우리 반 최고의 작가는 누구인가</p>
@@ -63,7 +62,6 @@
       <p id="lobbyMsg" class="msg"></p>
     </div>
 
-    <!-- 무대 -->
     <div id="stageView" class="hidden">
       <div class="card row">
         <div>
@@ -77,7 +75,6 @@
         </div>
       </div>
 
-      <!-- 1단계: 출품 -->
       <div id="sec1" class="card hidden">
         <h3 class="gold">1단계: 글 출품하기</h3>
         <p class="sub">심사 중에는 학년, 반, 번호, 이름이 가려집니다.</p>
@@ -88,9 +85,8 @@
           <input id="inAuthor" placeholder="이름" />
         </div>
         <input id="inTitle" placeholder="작품 제목" />
-        <textarea id="inContent" rows="6" placeholder="작품 본문을 입력하세요. (손글씨 사진만 올릴 경우 간단한 설명을 적어주세요)"></textarea>
+        <textarea id="inContent" rows="6" placeholder="작품 본문을 입력하세요."></textarea>
 
-        <!-- 사진 찍기 / 첨부 -->
         <div class="img-box">
           <div class="row">
             <span style="font-size:13px; color:#d1d5db; font-weight:bold;">손글씨 / 그림 사진 첨부 (선택)</span>
@@ -108,16 +104,14 @@
         <p id="workCountBadge" class="sub" style="margin-top:12px; margin-bottom:0;">현재 출품작: 0편</p>
       </div>
 
-      <!-- 2단계: 심사 -->
       <div id="sec2" class="hidden">
         <div class="card">
           <h3 style="color:#a5b4fc;">2단계: 블라인드 심사</h3>
-          <p class="sub" style="margin:0;">사진을 클릭하면 확대·축소하여 자세히 읽을 수 있습니다.</p>
+          <p class="sub" style="margin:0;">사진을 클릭하면 확대 및 축소하여 자세히 읽을 수 있습니다.</p>
         </div>
         <div id="blindList"></div>
       </div>
 
-      <!-- 3단계: 결과 -->
       <div id="sec3" class="hidden">
         <div class="card center">
           <h2 class="gold">3단계: 복면 해제 및 결과 발표</h2>
@@ -127,15 +121,14 @@
     </div>
   </div>
 
-  <!-- 이미지 확대/축소 뷰어 모달 -->
   <div id="imgViewer" class="viewer-overlay hidden">
     <div class="viewer-bar">
       <button type="button" id="zoomOutBtn" class="btn-sub">축소 (-)</button>
-      <button type="button" id="zoomResetBtn" class="btn-sub">원래 크기 (100%)</button>
+      <button type="button" id="zoomResetBtn" class="btn-sub">원래 크기</button>
       <button type="button" id="zoomInBtn" class="btn-sub">확대 (+)</button>
       <button type="button" id="closeViewerBtn" class="btn-sub" style="background:#dc2626;">닫기</button>
     </div>
-    <div class="viewer-stage" id="viewerStage">
+    <div class="viewer-stage">
       <img id="viewerImg" src="" alt="확대 이미지" />
     </div>
   </div>
@@ -153,17 +146,17 @@
     let uploadedImgData = "";
     let zoomLevel = 1;
 
-    function byId(id) { return document.getElementById(id); }
-
-    function esc(s) {
-      return String(s || "")
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
-        .replace(/"/g, """);
+    function byId(id) {
+      return document.getElementById(id);
     }
 
-    // 이미지 자동 리사이즈 및 압축 (스프레드시트 셀 용량 제한 방어)
+    function makeEl(tag, className, text) {
+      const el = document.createElement(tag);
+      if (className) el.className = className;
+      if (text !== undefined && text !== null) el.textContent = text;
+      return el;
+    }
+
     function compressImage(file, callback) {
       const reader = new FileReader();
       reader.onload = function(e) {
@@ -197,7 +190,6 @@
       reader.readAsDataURL(file);
     }
 
-    // 이미지 뷰어 제어
     function openViewer(src) {
       if (!src) return;
       zoomLevel = 1;
@@ -208,8 +200,11 @@
     }
 
     function applyZoom(delta) {
-      if (delta === 0) zoomLevel = 1;
-      else zoomLevel = Math.min(4, Math.max(0.5, zoomLevel + delta));
+      if (delta === 0) {
+        zoomLevel = 1;
+      } else {
+        zoomLevel = Math.min(4, Math.max(0.5, zoomLevel + delta));
+      }
       byId("viewerImg").style.transform = "scale(" + zoomLevel + ")";
     }
 
@@ -227,7 +222,8 @@
       if (!roomId) return;
       byId("lobbyMsg").textContent = "무대 연결 중...";
       try {
-        const res = await fetch(API_URL + "?action=getAll&roomId=" + encodeURIComponent(roomId) + "&t=" + Date.now());
+        const url = API_URL + "?action=getAll&roomId=" + encodeURIComponent(roomId) + "&t=" + Date.now();
+        const res = await fetch(url);
         const json = await res.json();
         if (!json || json.status !== "ok") {
           byId("lobbyMsg").textContent = (json && json.message) || "존재하지 않는 무대 코드입니다.";
@@ -326,46 +322,105 @@
       byId("clearImgBtn").classList.add("hidden");
     }
 
+    function appendImageBlock(parent, imageData) {
+      if (!imageData) return;
+      const wrap = makeEl("div");
+      const img = makeEl("img", "thumb-img");
+      img.src = imageData;
+      img.alt = "작품 사진";
+      img.addEventListener("click", function() {
+        openViewer(imageData);
+      });
+      const hint = makeEl("div", "zoom-hint", "사진을 클릭하면 확대 및 축소할 수 있습니다.");
+      wrap.appendChild(img);
+      wrap.appendChild(hint);
+      parent.appendChild(wrap);
+    }
+
     function renderBlind(works, criteria) {
       const box = byId("blindList");
+      box.innerHTML = "";
       if (!works.length) {
-        box.innerHTML = '<div class="card center">출품된 작품이 없습니다.</div>';
+        box.appendChild(makeEl("div", "card center", "출품된 작품이 없습니다."));
         return;
       }
-      box.innerHTML = works.map(function(w, idx) {
+      works.forEach(function(w, idx) {
         const done = votedSet.has(w.id);
         const sc = scoreMap[w.id] || {};
         const stk = stickerMap[w.id] || [];
 
-        const imgHtml = w.imageData
-          ? '<div><img src="' + w.imageData + '" class="thumb-img" data-zoom="1" alt="작품 사진" /><div class="zoom-hint">사진을 클릭하면 확대·축소할 수 있습니다.</div></div>'
-          : "";
+        const card = makeEl("div", "card");
+        const maskName = MASKS[idx % MASKS.length];
+        card.appendChild(makeEl("span", "badge", "복면작가 " + (idx + 1) + "호 - " + maskName));
 
-        const cHtml = criteria.map(function(c, ci) {
-          const btns = [1, 2, 3, 4, 5].map(function(n) {
+        const titleEl = makeEl("h3", "", w.title);
+        titleEl.style.marginTop = "8px";
+        card.appendChild(titleEl);
+
+        appendImageBlock(card, w.imageData);
+
+        if (w.content) {
+          card.appendChild(makeEl("div", "content-box", w.content));
+        }
+
+        criteria.forEach(function(c, ci) {
+          const row = makeEl("div", "score-row");
+          row.appendChild(makeEl("span", "", c));
+          const btnWrap = makeEl("div");
+          [1, 2, 3, 4, 5].forEach(function(n) {
             const cls = sc[ci] === n ? "s-btn active" : "s-btn";
-            return '<button type="button" data-act="sc" data-w="' + w.id + '" data-c="' + ci + '" data-v="' + n + '" ' + (done ? "disabled" : "") + ' class="' + cls + '">' + n + '</button>';
-          }).join("");
-          return '<div class="score-row"><span>' + esc(c) + '</span><div>' + btns + '</div></div>';
-        }).join("");
+            const b = makeEl("button", cls, String(n));
+            b.type = "button";
+            b.disabled = done;
+            b.addEventListener("click", function() {
+              if (!scoreMap[w.id]) scoreMap[w.id] = {};
+              scoreMap[w.id][ci] = n;
+              renderBlind(works, criteria);
+            });
+            btnWrap.appendChild(b);
+          });
+          row.appendChild(btnWrap);
+          card.appendChild(row);
+        });
 
-        const sHtml = STICKERS.map(function(s, si) {
+        const stkWrap = makeEl("div");
+        STICKERS.forEach(function(s) {
           const cls = stk.includes(s) ? "stk-btn active" : "stk-btn";
-          return '<button type="button" data-act="st" data-w="' + w.id + '" data-s="' + si + '" ' + (done ? "disabled" : "") + ' class="' + cls + '">' + s + '</button>';
-        }).join("");
+          const sb = makeEl("button", cls, s);
+          sb.type = "button";
+          sb.disabled = done;
+          sb.addEventListener("click", function() {
+            if (!stickerMap[w.id]) stickerMap[w.id] = [];
+            const pos = stickerMap[w.id].indexOf(s);
+            if (pos >= 0) {
+              stickerMap[w.id].splice(pos, 1);
+            } else {
+              stickerMap[w.id].push(s);
+            }
+            renderBlind(works, criteria);
+          });
+          stkWrap.appendChild(sb);
+        });
+        card.appendChild(stkWrap);
 
-        const btn = done
-          ? '<div style="color:#34d399; font-weight:bold; text-align:center; margin-top:10px;">평가 완료</div>'
-          : '<button type="button" data-act="ev" data-w="' + w.id + '" class="btn-blue">평가 제출하기</button>';
+        if (done) {
+          const doneMsg = makeEl("div", "", "평가 완료");
+          doneMsg.style.color = "#34d399";
+          doneMsg.style.fontWeight = "bold";
+          doneMsg.style.textAlign = "center";
+          doneMsg.style.marginTop = "10px";
+          card.appendChild(doneMsg);
+        } else {
+          const evBtn = makeEl("button", "btn-blue", "평가 제출하기");
+          evBtn.type = "button";
+          evBtn.addEventListener("click", function() {
+            sendEval(w.id);
+          });
+          card.appendChild(evBtn);
+        }
 
-        return '<div class="card">' +
-          '<span class="badge">복면작가 ' + (idx + 1) + '호 - ' + MASKS[idx % MASKS.length] + '</span>' +
-          '<h3 style="margin-top:8px;">' + esc(w.title) + '</h3>' +
-          imgHtml +
-          (w.content ? '<div class="content-box">' + esc(w.content) + '</div>' : "") +
-          cHtml + '<div>' + sHtml + '</div>' + btn +
-        '</div>';
-      }).join("");
+        box.appendChild(card);
+      });
     }
 
     async function sendEval(wid) {
@@ -380,14 +435,21 @@
         scoresObj[criteria[i]] = sc[i];
       }
       try {
+        const payload = {
+          action: "addEvaluation",
+          roomId: roomId,
+          evaluation: {
+            id: "ev_" + Date.now(),
+            workId: wid,
+            scores: scoresObj,
+            stickers: stickerMap[wid] || [],
+            createdAt: new Date().toISOString()
+          }
+        };
         const res = await fetch(API_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "addEvaluation",
-            roomId: roomId,
-            evaluation: { id: "ev_" + Date.now(), workId: wid, scores: scoresObj, stickers: stickerMap[wid] || [], createdAt: new Date().toISOString() }
-          })
+          body: JSON.stringify(payload)
         });
         const json = await res.json();
         if (json.status === "ok") {
@@ -402,8 +464,9 @@
 
     function renderRank(works, evals) {
       const box = byId("rankList");
+      box.innerHTML = "";
       if (!works.length) {
-        box.innerHTML = '<div class="card center">출품된 작품이 없습니다.</div>';
+        box.appendChild(makeEl("div", "card center", "출품된 작품이 없습니다."));
         return;
       }
       const list = works.map(function(w) {
@@ -411,40 +474,60 @@
         let sum = 0;
         const sm = {};
         we.forEach(function(e) {
-          Object.values(e.scores || {}).forEach(function(v) { sum += Number(v) || 0; });
-          (e.stickers || []).forEach(function(s) { sm[s] = (sm[s] || 0) + 1; });
+          Object.values(e.scores || {}).forEach(function(v) {
+            sum += Number(v) || 0;
+          });
+          (e.stickers || []).forEach(function(s) {
+            sm[s] = (sm[s] || 0) + 1;
+          });
         });
         return Object.assign({}, w, { sum: sum, cnt: we.length, sm: sm });
-      }).sort(function(a, b) { return b.sum - a.sum; });
+      }).sort(function(a, b) {
+        return b.sum - a.sum;
+      });
 
-      box.innerHTML = list.map(function(w, idx) {
-        const badges = Object.entries(w.sm).map(function(entry) {
-          return '<span class="badge" style="margin-right:4px;">' + entry[0] + ' x' + entry[1] + '</span>';
-        }).join("");
-        const imgHtml = w.imageData
-          ? '<div><img src="' + w.imageData + '" class="thumb-img" data-zoom="1" alt="작품 사진" /><div class="zoom-hint">사진을 클릭하면 확대·축소할 수 있습니다.</div></div>'
-          : "";
-        return '<div class="card">' +
-          '<div class="gold" style="font-weight:bold; margin-bottom:6px;">' + (idx + 1) + '위 - ' + esc(w.grade) + '학년 ' + esc(w.classNum) + '반 ' + esc(w.studentNum) + '번 ' + esc(w.author) + ' (총점 ' + w.sum + '점 / ' + w.cnt + '명)</div>' +
-          '<h3>' + esc(w.title) + '</h3>' +
-          imgHtml +
-          (w.content ? '<div class="content-box">' + esc(w.content) + '</div>' : "") +
-          '<div>' + badges + '</div>' +
-        '</div>';
-      }).join("");
+      list.forEach(function(w, idx) {
+        const card = makeEl("div", "card");
+        const headText = (idx + 1) + "위 - " + w.grade + "학년 " + w.classNum + "반 " + w.studentNum + "번 " + w.author + " (총점 " + w.sum + "점 / " + w.cnt + "명)";
+        const head = makeEl("div", "gold", headText);
+        head.style.fontWeight = "bold";
+        head.style.marginBottom = "6px";
+        card.appendChild(head);
+
+        card.appendChild(makeEl("h3", "", w.title));
+        appendImageBlock(card, w.imageData);
+
+        if (w.content) {
+          card.appendChild(makeEl("div", "content-box", w.content));
+        }
+
+        const badgeWrap = makeEl("div");
+        Object.entries(w.sm).forEach(function(entry) {
+          const b = makeEl("span", "badge", entry[0] + " x" + entry[1]);
+          b.style.marginRight = "4px";
+          badgeWrap.appendChild(b);
+        });
+        card.appendChild(badgeWrap);
+        box.appendChild(card);
+      });
     }
 
-    // 이벤트 연결
     byId("enterBtn").addEventListener("click", enterStage);
-    byId("roomInput").addEventListener("keyup", function(e) { if (e.key === "Enter") enterStage(); });
-    byId("refreshBtn").addEventListener("click", function() { loadStage(false); });
+    byId("roomInput").addEventListener("keyup", function(e) {
+      if (e.key === "Enter") enterStage();
+    });
+    byId("refreshBtn").addEventListener("click", function() {
+      loadStage(false);
+    });
     byId("leaveBtn").addEventListener("click", function() {
       roomId = "";
       byId("stageView").classList.add("hidden");
       byId("lobbyView").classList.remove("hidden");
     });
 
-    byId("camBtn").addEventListener("click", function() { byId("inFile").click(); });
+    byId("camBtn").addEventListener("click", function() {
+      byId("inFile").click();
+    });
     byId("clearImgBtn").addEventListener("click", clearImage);
     byId("inFile").addEventListener("change", function(e) {
       const file = e.target.files && e.target.files[0];
@@ -457,39 +540,23 @@
         byId("clearImgBtn").classList.remove("hidden");
       });
     });
-    byId("previewImg").addEventListener("click", function() { openViewer(uploadedImgData); });
+    byId("previewImg").addEventListener("click", function() {
+      openViewer(uploadedImgData);
+    });
 
     byId("submitWorkBtn").addEventListener("click", submitWork);
 
-    // 2단계, 3단계 이미지 클릭 시 확대 뷰어 실행
-    document.addEventListener("click", function(e) {
-      if (e.target && e.target.getAttribute("data-zoom") === "1") {
-        openViewer(e.target.src);
-      }
+    byId("zoomInBtn").addEventListener("click", function() {
+      applyZoom(0.3);
     });
-    byId("zoomInBtn").addEventListener("click", function() { applyZoom(0.3); });
-    byId("zoomOutBtn").addEventListener("click", function() { applyZoom(-0.3); });
-    byId("zoomResetBtn").addEventListener("click", function() { applyZoom(0); });
-    byId("closeViewerBtn").addEventListener("click", function() { byId("imgViewer").classList.add("hidden"); });
-
-    byId("blindList").addEventListener("click", function(e) {
-      const b = e.target.closest("button");
-      if (!b) return;
-      const act = b.getAttribute("data-act");
-      const wid = b.getAttribute("data-w");
-      if (act === "sc") {
-        if (!scoreMap[wid]) scoreMap[wid] = {};
-        scoreMap[wid][Number(b.getAttribute("data-c"))] = Number(b.getAttribute("data-v"));
-        renderBlind(dataCache.works || [], dataCache.settings.criteria || ["주제 전달력", "표현의 참신함", "공감과 감동"]);
-      } else if (act === "st") {
-        const st = STICKERS[Number(b.getAttribute("data-s"))];
-        if (!stickerMap[wid]) stickerMap[wid] = [];
-        const idx = stickerMap[wid].indexOf(st);
-        if (idx >= 0) stickerMap[wid].splice(idx, 1); else stickerMap[wid].push(st);
-        renderBlind(dataCache.works || [], dataCache.settings.criteria || ["주제 전달력", "표현의 참신함", "공감과 감동"]);
-      } else if (act === "ev") {
-        sendEval(wid);
-      }
+    byId("zoomOutBtn").addEventListener("click", function() {
+      applyZoom(-0.3);
+    });
+    byId("zoomResetBtn").addEventListener("click", function() {
+      applyZoom(0);
+    });
+    byId("closeViewerBtn").addEventListener("click", function() {
+      byId("imgViewer").classList.add("hidden");
     });
   </script>
 </body>
