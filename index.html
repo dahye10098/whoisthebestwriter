@@ -13,7 +13,8 @@
     .hidden { display: none !important; }
     h1, h2, h3 { margin: 0 0 10px 0; }
     .gold { color: #fbbf24; }
-    .sub { color: #9ca3af; font-size: 14px; margin-bottom: 16px; }
+    .green { color: #34d399; }
+    .sub { color: #9ca3af; font-size: 14px; margin-bottom: 16px; line-height: 1.5; }
     input, textarea {
       width: 100%; padding: 12px; margin-bottom: 10px;
       background: #111827; border: 1px solid #4b5563; border-radius: 8px;
@@ -40,6 +41,12 @@
     .img-box { border: 1px dashed #4b5563; border-radius: 8px; padding: 12px; margin-bottom: 10px; background: #111827; }
     .thumb-img { max-width: 100%; max-height: 220px; border-radius: 8px; display: block; margin-top: 8px; cursor: zoom-in; border: 1px solid #374151; }
     .zoom-hint { font-size: 12px; color: #fbbf24; margin-top: 4px; }
+    .wait-box { padding: 30px 16px; text-align: center; }
+    .pulse-dot {
+      display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+      background: #34d399; margin-right: 6px; animation: blink 1.4s infinite;
+    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
     .viewer-overlay {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.92); z-index: 999;
       display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px;
@@ -76,32 +83,49 @@
       </div>
 
       <div id="sec1" class="card hidden">
-        <h3 class="gold">1단계: 글 출품하기</h3>
-        <p class="sub">심사 중에는 학년, 반, 번호, 이름이 가려집니다.</p>
-        <div class="grid4">
-          <input id="inGrade" placeholder="학년" />
-          <input id="inClass" placeholder="반" />
-          <input id="inNum" placeholder="번호" />
-          <input id="inAuthor" placeholder="이름" />
-        </div>
-        <input id="inTitle" placeholder="작품 제목" />
-        <textarea id="inContent" rows="6" placeholder="작품 본문을 입력하세요."></textarea>
-
-        <div class="img-box">
-          <div class="row">
-            <span style="font-size:13px; color:#d1d5db; font-weight:bold;">손글씨 / 그림 사진 첨부 (선택)</span>
-            <div>
-              <button type="button" id="camBtn" class="btn-sub" style="background:#0284c7;">사진 찍기 / 선택</button>
-              <button type="button" id="clearImgBtn" class="btn-sub hidden" style="background:#b91c1c;">삭제</button>
-            </div>
+        <!-- 출품 입력 폼 -->
+        <div id="submitFormBox">
+          <h3 class="gold">1단계: 글 출품하기</h3>
+          <p class="sub">심사 중에는 학년, 반, 번호, 이름이 가려집니다.</p>
+          <div class="grid4">
+            <input id="inGrade" placeholder="학년" />
+            <input id="inClass" placeholder="반" />
+            <input id="inNum" placeholder="번호" />
+            <input id="inAuthor" placeholder="이름" />
           </div>
-          <input id="inFile" type="file" accept="image/*" class="hidden" />
-          <img id="previewImg" class="thumb-img hidden" alt="미리보기" />
-          <div id="previewHint" class="zoom-hint hidden">사진을 누르면 크게 확대해서 볼 수 있습니다.</div>
+          <input id="inTitle" placeholder="작품 제목" />
+          <textarea id="inContent" rows="6" placeholder="작품 본문을 입력하세요."></textarea>
+
+          <div class="img-box">
+            <div class="row">
+              <span style="font-size:13px; color:#d1d5db; font-weight:bold;">손글씨 / 그림 사진 첨부 (선택)</span>
+              <div>
+                <button type="button" id="camBtn" class="btn-sub" style="background:#0284c7;">사진 찍기 / 선택</button>
+                <button type="button" id="clearImgBtn" class="btn-sub hidden" style="background:#b91c1c;">삭제</button>
+              </div>
+            </div>
+            <input id="inFile" type="file" accept="image/*" class="hidden" />
+            <img id="previewImg" class="thumb-img hidden" alt="미리보기" />
+            <div id="previewHint" class="zoom-hint hidden">사진을 누르면 크게 확대해서 볼 수 있습니다.</div>
+          </div>
+
+          <button type="button" id="submitWorkBtn" class="btn-main">무대에 출품하기</button>
         </div>
 
-        <button type="button" id="submitWorkBtn" class="btn-main">무대에 출품하기</button>
-        <p id="workCountBadge" class="sub" style="margin-top:12px; margin-bottom:0;">현재 출품작: 0편</p>
+        <!-- 출품 완료 후 대기 화면 -->
+        <div id="submitDoneBox" class="wait-box hidden">
+          <h2 class="green" style="margin-bottom:12px;">출품이 완료되었습니다.</h2>
+          <p class="sub" style="font-size:16px; color:#e5e7eb; margin-bottom:20px;">
+            다음 단계가 진행될 때까지 기다려주세요.<br />
+            <span style="font-size:13px; color:#9ca3af;">(선생님이 다음 단계를 시작하면 화면이 자동으로 넘어갑니다)</span>
+          </p>
+          <div style="font-size:13px; color:#34d399; margin-bottom:24px;">
+            <span class="pulse-dot"></span>실시간 무대 신호 대기 중...
+          </div>
+          <button type="button" id="writeMoreBtn" class="btn-sub">다른 작품 추가로 출품하기</button>
+        </div>
+
+        <p id="workCountBadge" class="sub center" style="margin-top:16px; margin-bottom:0;">현재 출품작: 0편</p>
       </div>
 
       <div id="sec2" class="hidden">
@@ -145,6 +169,9 @@
     let stickerMap = {};
     let uploadedImgData = "";
     let zoomLevel = 1;
+    let hasSubmitted = false;
+    let lastPhase = null;
+    let pollTimer = null;
 
     function byId(id) {
       return document.getElementById(id);
@@ -208,6 +235,22 @@
       byId("viewerImg").style.transform = "scale(" + zoomLevel + ")";
     }
 
+    function startPolling() {
+      stopPolling();
+      pollTimer = setInterval(function() {
+        if (roomId) {
+          loadStage(false, true);
+        }
+      }, 3000);
+    }
+
+    function stopPolling() {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    }
+
     async function enterStage() {
       const code = byId("roomInput").value.trim().toUpperCase();
       if (!code) {
@@ -215,33 +258,42 @@
         return;
       }
       roomId = code;
-      await loadStage(true);
+      hasSubmitted = false;
+      lastPhase = null;
+      await loadStage(true, false);
     }
 
-    async function loadStage(first) {
+    async function loadStage(first, silent) {
       if (!roomId) return;
-      byId("lobbyMsg").textContent = "무대 연결 중...";
+      if (first) {
+        byId("lobbyMsg").textContent = "무대 연결 중...";
+      }
       try {
         const url = API_URL + "?action=getAll&roomId=" + encodeURIComponent(roomId) + "&t=" + Date.now();
         const res = await fetch(url);
         const json = await res.json();
         if (!json || json.status !== "ok") {
-          byId("lobbyMsg").textContent = (json && json.message) || "존재하지 않는 무대 코드입니다.";
+          if (!silent) {
+            byId("lobbyMsg").textContent = (json && json.message) || "존재하지 않는 무대 코드입니다.";
+          }
           return;
         }
-        byId("lobbyMsg").textContent = "";
-        dataCache = json;
         if (first) {
+          byId("lobbyMsg").textContent = "";
           byId("lobbyView").classList.add("hidden");
           byId("stageView").classList.remove("hidden");
+          startPolling();
         }
-        renderStage();
+        dataCache = json;
+        renderStage(silent);
       } catch (e) {
-        byId("lobbyMsg").textContent = "연결 오류: " + e.message;
+        if (!silent) {
+          byId("lobbyMsg").textContent = "연결 오류: " + e.message;
+        }
       }
     }
 
-    function renderStage() {
+    function renderStage(silent) {
       const st = dataCache.settings || {};
       const works = dataCache.works || [];
       const evals = dataCache.evaluations || [];
@@ -251,22 +303,40 @@
       byId("titleLabel").textContent = st.title || "우리 반 글쓰기 대회";
       byId("topicLabel").textContent = st.topic || "자유 주제";
 
-      byId("sec1").classList.add("hidden");
-      byId("sec2").classList.add("hidden");
-      byId("sec3").classList.add("hidden");
+      // 자동 새로고침(silent) 중에는 단계가 바뀌었을 때만 화면을 다시 그림 (심사 중 선택 초기화 방지)
+      const phaseChanged = (lastPhase !== phase);
+      lastPhase = phase;
 
       if (phase === 1) {
         byId("phaseBadge").textContent = "1단계: 출품 중";
         byId("sec1").classList.remove("hidden");
+        byId("sec2").classList.add("hidden");
+        byId("sec3").classList.add("hidden");
         byId("workCountBadge").textContent = "현재 출품작: " + works.length + "편";
+
+        if (hasSubmitted) {
+          byId("submitFormBox").classList.add("hidden");
+          byId("submitDoneBox").classList.remove("hidden");
+        } else {
+          byId("submitFormBox").classList.remove("hidden");
+          byId("submitDoneBox").classList.add("hidden");
+        }
       } else if (phase === 2) {
         byId("phaseBadge").textContent = "2단계: 블라인드 심사";
+        byId("sec1").classList.add("hidden");
         byId("sec2").classList.remove("hidden");
-        renderBlind(works, st.criteria || ["주제 전달력", "표현의 참신함", "공감과 감동"]);
+        byId("sec3").classList.add("hidden");
+        if (!silent || phaseChanged) {
+          renderBlind(works, st.criteria || ["주제 전달력", "표현의 참신함", "공감과 감동"]);
+        }
       } else {
         byId("phaseBadge").textContent = "3단계: 결과 발표";
+        byId("sec1").classList.add("hidden");
+        byId("sec2").classList.add("hidden");
         byId("sec3").classList.remove("hidden");
-        renderRank(works, evals);
+        if (!silent || phaseChanged) {
+          renderRank(works, evals);
+        }
       }
     }
 
@@ -297,11 +367,11 @@
         });
         const json = await res.json();
         if (json.status === "ok") {
-          alert("출품이 완료되었습니다!");
           byId("inTitle").value = "";
           byId("inContent").value = "";
           clearImage();
-          await loadStage(false);
+          hasSubmitted = true;
+          await loadStage(false, false);
         } else {
           alert(json.message || "출품 실패");
         }
@@ -455,7 +525,7 @@
         if (json.status === "ok") {
           votedSet.add(wid);
           alert("평가가 등록되었습니다!");
-          await loadStage(false);
+          await loadStage(false, false);
         }
       } catch (e) {
         alert("통신 오류: " + e.message);
@@ -517,12 +587,20 @@
       if (e.key === "Enter") enterStage();
     });
     byId("refreshBtn").addEventListener("click", function() {
-      loadStage(false);
+      loadStage(false, false);
     });
     byId("leaveBtn").addEventListener("click", function() {
+      stopPolling();
       roomId = "";
+      hasSubmitted = false;
       byId("stageView").classList.add("hidden");
       byId("lobbyView").classList.remove("hidden");
+    });
+
+    byId("writeMoreBtn").addEventListener("click", function() {
+      hasSubmitted = false;
+      byId("submitDoneBox").classList.add("hidden");
+      byId("submitFormBox").classList.remove("hidden");
     });
 
     byId("camBtn").addEventListener("click", function() {
