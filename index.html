@@ -5,618 +5,385 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>🎭 복면작가: 우리 반 최고의 작가는 누구인가</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
   <style>
-    body {
-      font-family: 'Noto Sans KR', sans-serif;
-      background-color: #0f172a;
-      color: #f8fafc;
-    }
-    .stage-bg {
-      background: radial-gradient(circle at 50% 0%, #311042 0%, #1e1b4b 45%, #0f172a 100%);
-    }
-    .gold-gradient {
-      background: linear-gradient(135deg, #fde047 0%, #f59e0b 50%, #d97706 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .card-glass {
-      background: rgba(30, 41, 59, 0.85);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-    }
-    .loader {
-      border: 4px solid rgba(255, 255, 255, 0.1);
-      border-top: 4px solid #fbbf24;
-      border-radius: 50%;
-      width: 36px;
-      height: 36px;
-      animation: spin 1s linear infinite;
-    }
-    @keyframes spin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
+    body { font-family: 'Noto Sans KR', sans-serif; background: #0f172a; color: #f8fafc; }
+    .stage-bg { background: radial-gradient(circle at 50% 0%, #311042 0%, #1e1b4b 45%, #0f172a 100%); }
+    .gold-text { background: linear-gradient(135deg, #fde047, #f59e0b); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .glass { background: rgba(30, 41, 59, 0.88); backdrop-filter: blur(10px); border: 1px solid rgba(148, 163, 184, 0.2); }
+    .spin { border: 4px solid rgba(255,255,255,0.1); border-top: 4px solid #fbbf24; border-radius: 50%; width: 36px; height: 36px; animation: s 1s linear infinite; }
+    @keyframes s { 100% { transform: rotate(360deg); } }
   </style>
 </head>
 <body class="stage-bg min-h-screen flex flex-col">
 
-  <!-- 로딩 오버레이 -->
-  <div id="loadingOverlay" class="fixed inset-0 bg-slate-950/80 z-50 hidden flex-col items-center justify-center">
-    <div class="loader mb-4"></div>
-    <p id="loadingText" class="text-amber-300 font-bold text-lg">무대 데이터를 불러오는 중...</p>
+  <!-- 로딩 -->
+  <div id="loadingBox" class="fixed inset-0 bg-slate-950/80 z-50 hidden flex-col items-center justify-center">
+    <div class="spin mb-3"></div>
+    <p id="loadingMsg" class="text-amber-300 font-bold">무대 연결 중...</p>
   </div>
 
-  <!-- 알림 모달 -->
-  <div id="alertModal" class="fixed inset-0 bg-black/75 z-50 hidden items-center justify-center p-4">
+  <!-- 알림창 -->
+  <div id="modalBox" class="fixed inset-0 bg-black/75 z-50 hidden items-center justify-center p-4">
     <div class="bg-slate-800 border border-slate-600 rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl">
-      <div id="alertIcon" class="text-4xl mb-3">🎭</div>
-      <h3 id="alertTitle" class="text-xl font-bold text-white mb-2">알림</h3>
-      <p id="alertMsg" class="text-slate-300 text-sm mb-6 leading-relaxed whitespace-pre-line"></p>
-      <button onclick="closeAlert()" class="w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl transition">
-        확인
-      </button>
+      <div id="modalIcon" class="text-4xl mb-2">🎭</div>
+      <h3 id="modalTitle" class="text-xl font-bold text-white mb-2">알림</h3>
+      <p id="modalMsg" class="text-slate-300 text-sm mb-5 whitespace-pre-line"></p>
+      <button onclick="closeModal()" class="w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl">확인</button>
     </div>
   </div>
 
-  <!-- 1. 학생 로비 화면 -->
+  <!-- 1. 로비 -->
   <div id="lobbyView" class="flex-1 flex flex-col items-center justify-center p-6">
     <div class="max-w-md w-full text-center">
-      <div class="inline-block px-4 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold tracking-wider mb-4">
-        BLIND WRITING STAGE
-      </div>
-      <h1 class="text-4xl sm:text-5xl font-black tracking-tight mb-2">
-        🎭 <span class="gold-gradient">복면작가</span>
-      </h1>
-      <p class="text-lg sm:text-xl font-bold text-slate-200 mb-8 whitespace-nowrap">
-        우리 반 최고의 작가는 누구인가
-      </p>
+      <span class="inline-block px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold mb-3">BLIND WRITING STAGE</span>
+      <h1 class="text-4xl sm:text-5xl font-black mb-2">🎭 <span class="gold-text">복면작가</span></h1>
+      <p class="text-lg font-bold text-slate-200 mb-8">우리 반 최고의 작가는 누구인가</p>
 
-      <div class="card-glass rounded-3xl p-8 shadow-2xl border border-amber-400/30">
-        <div class="text-4xl mb-3">🎟️</div>
-        <h2 class="text-xl font-bold text-white mb-2">우리 반 무대 입장</h2>
-        <p class="text-slate-400 text-sm mb-6">선생님이 알려주신 무대 코드를 입력하세요.</p>
-
-        <input
-          type="text"
-          id="roomCodeInput"
-          maxlength="10"
-          placeholder="무대 코드 입력"
-          class="w-full text-center text-3xl font-black tracking-[0.25em] py-4 bg-slate-900/90 border-2 border-slate-600 focus:border-amber-400 rounded-2xl text-amber-300 outline-none mb-5 uppercase"
+      <div class="glass rounded-3xl p-8 shadow-2xl border border-amber-400/30">
+        <div class="text-4xl mb-2">🎟️</div>
+        <h2 class="text-xl font-bold mb-1">우리 반 무대 입장</h2>
+        <p class="text-slate-400 text-sm mb-5">선생님이 알려주신 무대 코드를 입력하세요.</p>
+        <input id="roomInput" type="text" maxlength="10" placeholder="무대 코드 입력"
           onkeyup="if(event.key==='Enter') enterStage()"
-        />
-
-        <button
-          onclick="enterStage()"
-          class="w-full py-4 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-lg rounded-2xl shadow-lg shadow-amber-500/25 transition transform active:scale-98"
-        >
+          class="w-full text-center text-3xl font-black tracking-widest py-3.5 bg-slate-900 border-2 border-slate-600 focus:border-amber-400 rounded-2xl text-amber-300 outline-none mb-4 uppercase" />
+        <button onclick="enterStage()" class="w-full py-4 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-lg rounded-2xl shadow-lg">
           무대 입장하기 🚀
         </button>
       </div>
     </div>
   </div>
 
-  <!-- 2. 무대 메인 화면 -->
+  <!-- 2. 무대 본화면 -->
   <div id="stageView" class="hidden flex-1 flex flex-col max-w-5xl w-full mx-auto p-4 sm:p-6">
-    <!-- 상단 헤더 -->
-    <header class="card-glass rounded-2xl p-4 sm:p-5 mb-6 flex flex-wrap items-center justify-between gap-4">
+    <header class="glass rounded-2xl p-4 sm:p-5 mb-6 flex flex-wrap items-center justify-between gap-4">
       <div>
         <div class="flex items-center gap-2 mb-1">
-          <span class="px-2.5 py-0.5 bg-amber-500/20 text-amber-300 border border-amber-400/30 rounded-lg text-xs font-bold">
-            무대 코드: <span id="displayRoomId">-</span>
-          </span>
-          <span id="stageBadge" class="px-2.5 py-0.5 bg-indigo-500/30 text-indigo-200 border border-indigo-400/40 rounded-lg text-xs font-bold">
-            단계 확인 중
-          </span>
+          <span class="px-2.5 py-0.5 bg-amber-500/20 text-amber-300 rounded-lg text-xs font-bold">코드: <b id="roomLabel">-</b></span>
+          <span id="phaseBadge" class="px-2.5 py-0.5 bg-indigo-500/30 text-indigo-200 rounded-lg text-xs font-bold">확인 중</span>
         </div>
-        <p id="displayTitle" class="text-xs text-amber-300/90 font-bold mb-0.5">우리 반 익명 글쓰기 대회</p>
-        <h1 id="displayTopic" class="text-xl sm:text-2xl font-black text-white">글쓰기 주제</h1>
+        <p id="titleLabel" class="text-xs text-amber-300 font-bold">대회명</p>
+        <h1 id="topicLabel" class="text-xl sm:text-2xl font-black text-white">글쓰기 주제</h1>
       </div>
-
-      <div class="flex items-center gap-2">
-        <button onclick="refreshStageData()" class="px-3.5 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm font-bold rounded-xl transition">
-          🔄 새로고침
-        </button>
-        <button onclick="leaveStage()" class="px-3.5 py-2 bg-slate-800 hover:bg-rose-900/60 text-slate-300 hover:text-rose-200 border border-slate-600 text-sm font-bold rounded-xl transition">
-          나가기
-        </button>
+      <div class="flex gap-2">
+        <button onclick="loadStage()" class="px-3.5 py-2 bg-slate-700 hover:bg-slate-600 text-sm font-bold rounded-xl">🔄 새로고침</button>
+        <button onclick="leaveStage()" class="px-3.5 py-2 bg-slate-800 hover:bg-rose-900/60 border border-slate-600 text-sm font-bold rounded-xl">나가기</button>
       </div>
     </header>
 
-    <!-- [1단계] 작품 출품 화면 -->
-    <section id="step1Section" class="hidden space-y-6">
-      <div class="card-glass rounded-3xl p-6 sm:p-8 border border-amber-400/30">
-        <div class="flex items-center gap-3 mb-5">
-          <span class="text-3xl">✍️</span>
-          <div>
-            <h2 class="text-xl font-black text-amber-300">1단계: 복면 쓰고 글 출품하기</h2>
-            <p class="text-sm text-slate-300">심사 중에는 학년·반·번호·이름이 철저히 비밀로 가려집니다!</p>
-          </div>
-        </div>
-
+    <!-- 1단계: 출품 -->
+    <section id="sec1" class="hidden space-y-5">
+      <div class="glass rounded-3xl p-6 border border-amber-400/30">
+        <h2 class="text-xl font-black text-amber-300 mb-1">✍️ 1단계: 복면 쓰고 글 출품하기</h2>
+        <p class="text-sm text-slate-300 mb-4">심사 중에는 학년·반·번호·이름이 비밀로 가려집니다.</p>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1.5">학년</label>
-            <input type="text" id="gradeInput" placeholder="예: 1" class="w-full px-3.5 py-3 bg-slate-900/90 border border-slate-600 focus:border-amber-400 rounded-xl text-white outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1.5">반</label>
-            <input type="text" id="classNumInput" placeholder="예: 3" class="w-full px-3.5 py-3 bg-slate-900/90 border border-slate-600 focus:border-amber-400 rounded-xl text-white outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1.5">번호</label>
-            <input type="text" id="studentNumInput" placeholder="예: 15" class="w-full px-3.5 py-3 bg-slate-900/90 border border-slate-600 focus:border-amber-400 rounded-xl text-white outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1.5">이름 (비공개)</label>
-            <input type="text" id="authorInput" placeholder="실명 입력" class="w-full px-3.5 py-3 bg-slate-900/90 border border-slate-600 focus:border-amber-400 rounded-xl text-white outline-none" />
-          </div>
+          <input id="inGrade" type="text" placeholder="학년 (예: 1)" class="px-3 py-2.5 bg-slate-900 border border-slate-600 rounded-xl outline-none" />
+          <input id="inClass" type="text" placeholder="반 (예: 3)" class="px-3 py-2.5 bg-slate-900 border border-slate-600 rounded-xl outline-none" />
+          <input id="inNum" type="text" placeholder="번호 (예: 15)" class="px-3 py-2.5 bg-slate-900 border border-slate-600 rounded-xl outline-none" />
+          <input id="inAuthor" type="text" placeholder="이름 (실명)" class="px-3 py-2.5 bg-slate-900 border border-slate-600 rounded-xl outline-none" />
         </div>
-
-        <div class="mb-4">
-          <label class="block text-xs font-bold text-slate-300 mb-1.5">작품 제목</label>
-          <input type="text" id="workTitleInput" placeholder="작품의 멋진 제목을 지어주세요" class="w-full px-4 py-3 bg-slate-900/90 border border-slate-600 focus:border-amber-400 rounded-xl text-white outline-none" />
-        </div>
-
-        <div class="mb-6">
-          <div class="flex justify-between items-center mb-1.5">
-            <label class="text-xs font-bold text-slate-300">작품 본문</label>
-            <span id="charCount" class="text-xs text-amber-300 font-bold">0자</span>
-          </div>
-          <textarea
-            id="workContentInput"
-            rows="8"
-            oninput="document.getElementById('charCount').textContent = this.value.length + '자'"
-            placeholder="여기에 작품을 작성하세요. 다른 친구들의 글을 심사할 때 글쓴이의 이름은 '복면작가'로 표시됩니다."
-            class="w-full p-4 bg-slate-900/90 border border-slate-600 focus:border-amber-400 rounded-xl text-white leading-relaxed outline-none resize-y"
-          ></textarea>
-        </div>
-
-        <button onclick="submitWork()" class="w-full py-4 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-lg rounded-2xl shadow-lg transition">
+        <input id="inTitle" type="text" placeholder="작품 제목을 입력하세요" class="w-full px-4 py-3 bg-slate-900 border border-slate-600 rounded-xl outline-none mb-3" />
+        <div class="text-right text-xs text-amber-300 font-bold mb-1" id="charCount">0자</div>
+        <textarea id="inContent" rows="7" oninput="document.getElementById('charCount').textContent=this.value.length+'자'"
+          placeholder="여기에 작품을 작성하세요." class="w-full p-4 bg-slate-900 border border-slate-600 rounded-xl outline-none mb-5"></textarea>
+        <button onclick="submitWork()" class="w-full py-4 bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-black text-lg rounded-2xl">
           🎭 복면 쓰고 무대에 출품하기
         </button>
       </div>
-
-      <!-- 현재 출품 현황 -->
-      <div class="card-glass rounded-2xl p-5 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <span class="text-2xl">📢</span>
-          <span class="text-sm text-slate-200 font-medium">현재 무대에 출품된 복면작가 작품 수</span>
-        </div>
-        <span id="submittedCountBadge" class="px-4 py-1.5 bg-amber-500/20 text-amber-300 font-black rounded-xl text-lg">0편</span>
+      <div class="glass rounded-2xl p-4 flex justify-between items-center">
+        <span class="text-sm font-bold">📢 현재 무대에 출품된 작품 수</span>
+        <span id="workCountBadge" class="px-4 py-1 bg-amber-500/20 text-amber-300 font-black rounded-xl">0편</span>
       </div>
     </section>
 
-    <!-- [2단계] 블라인드 심사 화면 -->
-    <section id="step2Section" class="hidden space-y-6">
-      <div class="card-glass rounded-2xl p-5 border border-indigo-400/30 flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
-          <span class="text-3xl">⚖️</span>
-          <div>
-            <h2 class="text-lg font-black text-indigo-300">2단계: 블라인드 심사위원단 평가</h2>
-            <p class="text-xs sm:text-sm text-slate-300">선생님이 정하신 심사 기준에 따라 각 항목별 1~5점을 매기고 응원 스티커를 보내주세요!</p>
-          </div>
-        </div>
+    <!-- 2단계: 심사 -->
+    <section id="sec2" class="hidden space-y-5">
+      <div class="glass rounded-2xl p-4 border border-indigo-400/30">
+        <h2 class="text-lg font-black text-indigo-300">⚖️ 2단계: 블라인드 심사위원단 평가</h2>
+        <p class="text-xs sm:text-sm text-slate-300">기준별 1~5점을 선택하고 응원 스티커를 눌러 평가를 제출하세요.</p>
       </div>
-
-      <div id="blindWorksList" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+      <div id="blindList" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
     </section>
 
-    <!-- [3단계] 복면 해제 & 명예의 전당 -->
-    <section id="step3Section" class="hidden space-y-6">
-      <div class="text-center py-4">
-        <div class="inline-block px-4 py-1 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-black mb-2">
-          THE MASK IS OFF!
-        </div>
-        <h2 class="text-2xl sm:text-3xl font-black gold-gradient">🏆 복면 해제! 명예의 전당 🏆</h2>
-        <p class="text-sm text-slate-300 mt-1">베일에 싸여 있던 우리 반 최고의 작가들이 공개됩니다!</p>
+    <!-- 3단계: 결과 -->
+    <section id="sec3" class="hidden space-y-5">
+      <div class="text-center py-2">
+        <h2 class="text-2xl sm:text-3xl font-black gold-text">🏆 복면 해제! 명예의 전당 🏆</h2>
+        <p class="text-sm text-slate-300">우리 반 최고의 복면작가 정체가 공개됩니다!</p>
       </div>
-
-      <div id="hallOfFameList" class="space-y-4"></div>
+      <div id="rankList" class="space-y-4"></div>
     </section>
   </div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbw0gensqXdsU70-JA7oZd13i2_xJgIXnAl87zFCoJLk8qjXtEUSMvWdlj7r9ehJmtu7Og/exec";
+    const MASKS = ["황금 가면", "신비한 달빛", "불타는 열정", "고독한 천재", "우주최강 펜촉", "새벽감성 올빼미", "전설의 만년필", "은하수 이야기꾼", "상상력 대마왕", "비밀의 도서관장", "빛나는 별빛", "바람의 음유시인", "무지개 잉크", "시간여행자", "마법의 깃털펜", "숲속의 현자", "폭풍의 문장가", "달콤한 초코", "푸른 바다 시인", "번개 손가락"];
+    const STICKERS = ["👍 최고예요", "💖 감동이에요", "😂 유쾌해요", "💡 참신해요", "🔥 필력대박"];
 
-    const MASK_NAMES = [
-      "황금 가면 가왕", "신비한 달빛 가면", "불타는 열정 가면", "고독한 천재 가면",
-      "우주최강 펜촉 가면", "새벽감성 올빼미", "전설의 만년필", "은하수 이야기꾼",
-      "상상력 대마왕", "비밀의 도서관장", "빛나는 별빛 가면", "바람의 음유시인",
-      "무지개 잉크 가면", "시간여행자 가면", "마법의 깃털펜", "숲속의 현자 가면",
-      "폭풍의 문장가", "달콤한 초코 가면", "푸른 바다의 시인", "번개 손가락 작가",
-      "구름 위의 산책자", "황혼의 연금술사", "별똥별 수집가", "신출귀몰 괴도작가",
-      "지혜의 부엉이", "용감한 기사 가면", "꿈꾸는 피터팬", "낭만적인 고양이",
-      "미스터리 탐정 가면", "왕관을 쓴 사자"
-    ];
+    let roomId = "";
+    let dataCache = null;
+    let votedSet = new Set();
+    let scoreMap = {};
+    let stickerMap = {};
 
-    const STICKER_OPTIONS = [
-      "👍 최고예요", "💖 감동적이에요", "😂 유쾌해요", "💡 참신해요", "🔥 필력 대박"
-    ];
-
-    let currentRoomId = "";
-    let stageData = null;
-    let votedWorks = new Set();
-    let tempScores = {};
-    let tempStickers = {};
-
-    function showLoading(msg = "무대 데이터를 불러오는 중...") {
-      document.getElementById("loadingText").textContent = msg;
-      document.getElementById("loadingOverlay").classList.remove("hidden");
-      document.getElementById("loadingOverlay").classList.add("flex");
+    function setLoading(show, msg) {
+      const box = document.getElementById("loadingBox");
+      if (msg) document.getElementById("loadingMsg").textContent = msg;
+      box.classList.toggle("hidden", !show);
+      box.classList.toggle("flex", show);
     }
 
-    function hideLoading() {
-      document.getElementById("loadingOverlay").classList.add("hidden");
-      document.getElementById("loadingOverlay").classList.remove("flex");
+    function openModal(title, msg, icon) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalMsg").textContent = msg;
+      document.getElementById("modalIcon").textContent = icon || "🎭";
+      const m = document.getElementById("modalBox");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
     }
 
-    function showAlert(title, msg, icon = "🎭") {
-      document.getElementById("alertTitle").textContent = title;
-      document.getElementById("alertMsg").textContent = msg;
-      document.getElementById("alertIcon").textContent = icon;
-      document.getElementById("alertModal").classList.remove("hidden");
-      document.getElementById("alertModal").classList.add("flex");
+    function closeModal() {
+      const m = document.getElementById("modalBox");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
     }
 
-    function closeAlert() {
-      document.getElementById("alertModal").classList.add("hidden");
-      document.getElementById("alertModal").classList.remove("flex");
-    }
-
-    // Code.gs의 doGet 호출 (방 정보/작품/평가 조회)
-    async function fetchRoomData(roomId) {
-      const url = `${API_URL}?action=getAll&roomId=${encodeURIComponent(roomId)}&_t=${Date.now()}`;
-      const response = await fetch(url, { method: "GET", redirect: "follow" });
-      if (!response.ok) throw new Error("HTTP 오류: " + response.status);
-      const text = await response.text();
-      return JSON.parse(text);
-    }
-
-    // Code.gs의 doPost 호출 (작품 제출 / 평가 등록)
-    async function postAction(payload) {
-      const response = await fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload),
-        redirect: "follow"
-      });
-      if (!response.ok) throw new Error("HTTP 오류: " + response.status);
-      const text = await response.text();
-      return JSON.parse(text);
+    function esc(s) {
+      return String(s || "").replace(/&/g,"&").replace(/</g,"<").replace(/>/g,">").replace(/"/g,""");
     }
 
     async function enterStage() {
-      const code = document.getElementById("roomCodeInput").value.trim().toUpperCase();
+      const code = document.getElementById("roomInput").value.trim().toUpperCase();
       if (!code) {
-        showAlert("무대 코드 확인", "선생님이 알려주신 무대 코드를 입력해 주세요.", "🎟️");
+        openModal("코드 확인", "선생님이 알려주신 무대 코드를 입력해 주세요.", "🎟️");
         return;
       }
-      currentRoomId = code;
-      await refreshStageData(true);
+      roomId = code;
+      await loadStage(true);
     }
 
-    async function refreshStageData(isFirstEnter = false) {
-      if (!currentRoomId) return;
-      showLoading("우리 반 무대에 연결하는 중...");
+    async function loadStage(first) {
+      if (!roomId) return;
+      setLoading(true, "무대 데이터를 불러오는 중...");
       try {
-        const res = await fetchRoomData(currentRoomId);
-        hideLoading();
-
-        if (!res || res.status !== "ok") {
-          showAlert("입장 실패", res?.message || "존재하지 않는 무대 코드입니다. 코드를 다시 확인해 주세요.", "❌");
+        const res = await fetch(`${API_URL}?action=getAll&roomId=${encodeURIComponent(roomId)}&t=${Date.now()}`);
+        const json = await res.json();
+        setLoading(false);
+        if (!json || json.status !== "ok") {
+          openModal("입장 실패", (json && json.message) || "존재하지 않는 무대 코드입니다.", "❌");
           return;
         }
-
-        stageData = res;
-        if (isFirstEnter) {
+        dataCache = json;
+        if (first) {
           document.getElementById("lobbyView").classList.add("hidden");
           document.getElementById("stageView").classList.remove("hidden");
         }
         renderStage();
-      } catch (err) {
-        hideLoading();
-        showAlert("연결 오류", "무대 서버와 통신하지 못했습니다.\n" + err.message, "⚠️");
+      } catch (e) {
+        setLoading(false);
+        openModal("연결 오류", "서버와 통신하지 못했습니다.\n" + e.message, "⚠️");
       }
     }
 
     function leaveStage() {
-      currentRoomId = "";
-      stageData = null;
+      roomId = "";
+      dataCache = null;
       document.getElementById("stageView").classList.add("hidden");
       document.getElementById("lobbyView").classList.remove("hidden");
     }
 
     function renderStage() {
-      if (!stageData) return;
-      const { settings, works, evaluations } = stageData;
-      const phase = Number(settings?.phase || 1);
+      const st = dataCache.settings || {};
+      const works = dataCache.works || [];
+      const evals = dataCache.evaluations || [];
+      const phase = Number(st.phase || 1);
 
-      document.getElementById("displayRoomId").textContent = currentRoomId;
-      document.getElementById("displayTitle").textContent = settings?.title || "우리 반 익명 글쓰기 대회";
-      document.getElementById("displayTopic").textContent = settings?.topic || "자유 주제 글쓰기";
+      document.getElementById("roomLabel").textContent = roomId;
+      document.getElementById("titleLabel").textContent = st.title || "우리 반 글쓰기 대회";
+      document.getElementById("topicLabel").textContent = st.topic || "자유 주제";
 
-      const step1 = document.getElementById("step1Section");
-      const step2 = document.getElementById("step2Section");
-      const step3 = document.getElementById("step3Section");
-      const badge = document.getElementById("stageBadge");
-
-      step1.classList.add("hidden");
-      step2.classList.add("hidden");
-      step3.classList.add("hidden");
+      ["sec1", "sec2", "sec3"].forEach(id => document.getElementById(id).classList.add("hidden"));
+      const badge = document.getElementById("phaseBadge");
 
       if (phase === 1) {
-        badge.textContent = "1단계: 작품 출품 중";
-        badge.className = "px-2.5 py-0.5 bg-amber-500/20 text-amber-300 border border-amber-400/40 rounded-lg text-xs font-bold";
-        step1.classList.remove("hidden");
-        document.getElementById("submittedCountBadge").textContent = (works ? works.length : 0) + "편";
+        badge.textContent = "1단계: 출품 중";
+        document.getElementById("sec1").classList.remove("hidden");
+        document.getElementById("workCountBadge").textContent = works.length + "편";
       } else if (phase === 2) {
-        badge.textContent = "2단계: 블라인드 심사 중";
-        badge.className = "px-2.5 py-0.5 bg-indigo-500/30 text-indigo-200 border border-indigo-400/40 rounded-lg text-xs font-bold";
-        step2.classList.remove("hidden");
-        renderBlindWorks(works || [], settings?.criteria || ["주제 전달력", "표현의 참신함", "공감과 감동"]);
+        badge.textContent = "2단계: 블라인드 심사";
+        document.getElementById("sec2").classList.remove("hidden");
+        renderBlind(works, st.criteria || ["주제 전달력", "표현의 참신함", "공감과 감동"]);
       } else {
-        badge.textContent = "3단계: 복면 해제 완료!";
-        badge.className = "px-2.5 py-0.5 bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 rounded-lg text-xs font-bold";
-        step3.classList.remove("hidden");
-        renderHallOfFame(works || [], evaluations || []);
+        badge.textContent = "3단계: 복면 해제 완료";
+        document.getElementById("sec3").classList.remove("hidden");
+        renderRank(works, evals);
       }
     }
 
     async function submitWork() {
-      const grade = document.getElementById("gradeInput").value.trim();
-      const classNum = document.getElementById("classNumInput").value.trim();
-      const studentNum = document.getElementById("studentNumInput").value.trim();
-      const author = document.getElementById("authorInput").value.trim();
-      const title = document.getElementById("workTitleInput").value.trim();
-      const content = document.getElementById("workContentInput").value.trim();
+      const grade = document.getElementById("inGrade").value.trim();
+      const classNum = document.getElementById("inClass").value.trim();
+      const studentNum = document.getElementById("inNum").value.trim();
+      const author = document.getElementById("inAuthor").value.trim();
+      const title = document.getElementById("inTitle").value.trim();
+      const content = document.getElementById("inContent").value.trim();
 
       if (!grade || !classNum || !studentNum || !author || !title || !content) {
-        showAlert("입력 확인", "학년, 반, 번호, 이름, 작품 제목, 본문을 모두 작성해 주세요!", "✍️");
+        openModal("입력 확인", "학년, 반, 번호, 이름, 제목, 본문을 모두 입력해 주세요!", "✍️");
         return;
       }
 
-      const newWork = {
-        id: "work_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
-        grade,
-        classNum,
-        studentNum,
-        author,
-        title,
-        content,
-        imageData: "",
-        createdAt: new Date().toISOString()
-      };
-
-      showLoading("복면을 쓰고 무대에 작품을 올리는 중...");
+      setLoading(true, "작품을 출품하는 중...");
       try {
-        const res = await postAction({
-          action: "addWork",
-          roomId: currentRoomId,
-          work: newWork
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "addWork",
+            roomId: roomId,
+            work: { id: "w_" + Date.now(), grade, classNum, studentNum, author, title, content, imageData: "", createdAt: new Date().toISOString() }
+          })
         });
-        hideLoading();
-
-        if (res && res.status === "ok") {
-          document.getElementById("workTitleInput").value = "";
-          document.getElementById("workContentInput").value = "";
+        const json = await res.json();
+        setLoading(false);
+        if (json.status === "ok") {
+          document.getElementById("inTitle").value = "";
+          document.getElementById("inContent").value = "";
           document.getElementById("charCount").textContent = "0자";
-          showAlert("출품 완료!", "성공적으로 복면을 쓰고 무대에 글을 올렸습니다.\n선생님이 2단계 심사를 시작하실 때까지 잠시 기다려 주세요!", "🎉");
-          await refreshStageData();
+          openModal("출품 완료!", "무대에 작품이 성공적으로 등록되었습니다.", "🎉");
+          await loadStage();
         } else {
-          showAlert("출품 실패", res?.message || "작품 제출 중 오류가 발생했습니다.", "❌");
+          openModal("출품 실패", json.message || "오류가 발생했습니다.", "❌");
         }
-      } catch (err) {
-        hideLoading();
-        showAlert("통신 오류", err.message, "⚠️");
+      } catch (e) {
+        setLoading(false);
+        openModal("통신 오류", e.message, "⚠️");
       }
     }
 
-    function setCriterionScore(workId, criterionIdx, score) {
-      if (!tempScores[workId]) tempScores[workId] = {};
-      tempScores[workId][criterionIdx] = score;
-      renderBlindWorks(stageData.works || [], stageData.settings?.criteria || ["주제 전달력", "표현의 참신함", "공감과 감동"]);
+    function pickScore(wid, cIdx, val) {
+      if (!scoreMap[wid]) scoreMap[wid] = {};
+      scoreMap[wid][cIdx] = val;
+      renderBlind(dataCache.works || [], dataCache.settings.criteria || ["주제 전달력", "표현의 참신함", "공감과 감동"]);
     }
 
-    function toggleSticker(workId, sticker) {
-      if (!tempStickers[workId]) tempStickers[workId] = [];
-      const idx = tempStickers[workId].indexOf(sticker);
-      if (idx >= 0) tempStickers[workId].splice(idx, 1);
-      else tempStickers[workId].push(sticker);
-      renderBlindWorks(stageData.works || [], stageData.settings?.criteria || ["주제 전달력", "표현의 참신함", "공감과 감동"]);
+    function pickSticker(wid, st) {
+      if (!stickerMap[wid]) stickerMap[wid] = [];
+      const idx = stickerMap[wid].indexOf(st);
+      if (idx >= 0) stickerMap[wid].splice(idx, 1);
+      else stickerMap[wid].push(st);
+      renderBlind(dataCache.works || [], dataCache.settings.criteria || ["주제 전달력", "표현의 참신함", "공감과 감동"]);
     }
 
-    function renderBlindWorks(works, criteria) {
-      const container = document.getElementById("blindWorksList");
+    function renderBlind(works, criteria) {
+      const box = document.getElementById("blindList");
       if (!works.length) {
-        container.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400">아직 출품된 작품이 없습니다.</div>`;
+        box.innerHTML = `<div class="col-span-full text-center py-10 text-slate-400">아직 출품된 작품이 없습니다.</div>`;
         return;
       }
-
-      container.innerHTML = works.map((w, idx) => {
-        const maskLabel = `복면작가 ${idx + 1}호 · ${MASK_NAMES[idx % MASK_NAMES.length]}`;
-        const isVoted = votedWorks.has(w.id);
-        const wScores = tempScores[w.id] || {};
-        const wStickers = tempStickers[w.id] || [];
-
+      box.innerHTML = works.map((w, idx) => {
+        const done = votedSet.has(w.id);
+        const sc = scoreMap[w.id] || {};
+        const stk = stickerMap[w.id] || [];
         return `
-          <div class="card-glass rounded-2xl p-6 flex flex-col justify-between border border-slate-700">
+          <div class="glass rounded-2xl p-5 flex flex-col justify-between">
             <div>
-              <div class="flex items-center justify-between gap-2 mb-3">
-                <span class="px-3 py-1 bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 rounded-full text-xs font-bold">
-                  🎭 ${maskLabel}
-                </span>
-              </div>
-              <h3 class="text-lg font-black text-white mb-3">${escapeHtml(w.title)}</h3>
-              <div class="bg-slate-900/70 rounded-xl p-4 text-slate-200 text-sm leading-relaxed whitespace-pre-wrap max-h-64 overflow-y-auto mb-5 border border-slate-800">${escapeHtml(w.content)}</div>
+              <span class="inline-block px-3 py-1 bg-indigo-500/20 text-indigo-300 rounded-full text-xs font-bold mb-2">🎭 복면작가 ${idx+1}호 · ${MASKS[idx % MASKS.length]}</span>
+              <h3 class="text-lg font-black mb-2">${esc(w.title)}</h3>
+              <div class="bg-slate-900/80 rounded-xl p-3.5 text-sm text-slate-200 whitespace-pre-wrap max-h-60 overflow-y-auto mb-4">${esc(w.content)}</div>
             </div>
-
-            <div class="pt-4 border-t border-slate-700/80 space-y-4">
-              ${criteria.map((cName, cIdx) => `
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-bold text-slate-300">${escapeHtml(cName)}</span>
-                  <div class="flex items-center gap-1">
-                    ${[1, 2, 3, 4, 5].map(score => {
-                      const selected = wScores[cIdx] === score;
-                      return `
-                        <button
-                          onclick="setCriterionScore('${w.id}', ${cIdx}, ${score})"
-                          ${isVoted ? "disabled" : ""}
-                          class="w-8 h-8 rounded-lg font-black text-xs transition ${
-                            selected
-                              ? "bg-amber-500 text-slate-950"
-                              : isVoted
-                                ? "bg-slate-800 text-slate-600 cursor-not-allowed"
-                                : "bg-slate-700 hover:bg-slate-600 text-amber-300"
-                          }"
-                        >
-                          ${score}
-                        </button>
-                      `;
-                    }).join("")}
+            <div class="pt-3 border-t border-slate-700 space-y-3">
+              ${criteria.map((c, ci) => `
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-300">${esc(c)}</span>
+                  <div class="flex gap-1">
+                    ${[1,2,3,4,5].map(n => `<button onclick="pickScore('${w.id}',${ci},${n})" ${done?"disabled":""} class="w-8 h-8 rounded-lg text-xs font-black ${sc[ci]===n?"bg-amber-500 text-slate-950":"bg-slate-700 text-amber-300"}">${n}</button>`).join("")}
                   </div>
                 </div>
               `).join("")}
-
-              <div>
-                <p class="text-xs font-bold text-slate-400 mb-2">응원 스티커 (선택)</p>
-                <div class="flex flex-wrap gap-1.5">
-                  ${STICKER_OPTIONS.map(st => {
-                    const active = wStickers.includes(st);
-                    return `
-                      <button
-                        onclick="toggleSticker('${w.id}', '${st}')"
-                        ${isVoted ? "disabled" : ""}
-                        class="px-2.5 py-1 rounded-full text-xs font-bold border transition ${
-                          active
-                            ? "bg-indigo-500/40 border-indigo-400 text-white"
-                            : "bg-slate-800/80 border-slate-700 text-slate-300 hover:border-slate-500"
-                        }"
-                      >
-                        ${st}
-                      </button>
-                    `;
-                  }).join("")}
-                </div>
+              <div class="flex flex-wrap gap-1">
+                ${STICKERS.map(s => `<button onclick="pickSticker('${w.id}','${s}')" ${done?"disabled":""} class="px-2 py-1 rounded-full text-xs border ${stk.includes(s)?"bg-indigo-500/40 border-indigo-400 text-white":"bg-slate-800 border-slate-700 text-slate-300"}">${s}</button>`).join("")}
               </div>
-
-              ${
-                isVoted
-                  ? `<div class="w-full py-2.5 bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-center text-sm font-black rounded-xl">✅ 심사 완료!</div>`
-                  : `<button onclick="submitEvaluation('${w.id}')" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-black text-sm rounded-xl transition">⭐ 이 작품 평가 제출하기</button>`
-              }
+              ${done
+                ? `<div class="py-2 bg-emerald-500/20 text-emerald-300 text-center text-sm font-bold rounded-xl">✅ 평가 완료</div>`
+                : `<button onclick="sendEval('${w.id}')" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 font-bold text-sm rounded-xl">⭐ 평가 제출하기</button>`}
             </div>
-          </div>
-        `;
+          </div>`;
       }).join("");
     }
 
-    async function submitEvaluation(workId) {
-      const criteria = stageData.settings?.criteria || ["주제 전달력", "표현의 참신함", "공감과 감동"];
-      const wScores = tempScores[workId] || {};
+    async function sendEval(wid) {
+      const criteria = dataCache.settings.criteria || ["주제 전달력", "표현의 참신함", "공감과 감동"];
+      const sc = scoreMap[wid] || {};
       const scoresObj = {};
-
       for (let i = 0; i < criteria.length; i++) {
-        if (!wScores[i]) {
-          showAlert("항목 점수 확인", `'${criteria[i]}' 항목의 별점(1~5점)을 선택해 주세요!`, "⚖️");
+        if (!sc[i]) {
+          openModal("점수 확인", `'${criteria[i]}' 점수를 선택해 주세요!`, "⚖️");
           return;
         }
-        scoresObj[criteria[i]] = wScores[i];
+        scoresObj[criteria[i]] = sc[i];
       }
-
-      const evaluation = {
-        id: "eval_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
-        workId,
-        scores: scoresObj,
-        stickers: tempStickers[workId] || [],
-        createdAt: new Date().toISOString()
-      };
-
-      showLoading("심사 점수를 기록하는 중...");
+      setLoading(true, "평가를 기록하는 중...");
       try {
-        const res = await postAction({
-          action: "addEvaluation",
-          roomId: currentRoomId,
-          evaluation
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "addEvaluation",
+            roomId: roomId,
+            evaluation: { id: "ev_" + Date.now(), workId: wid, scores: scoresObj, stickers: stickerMap[wid] || [], createdAt: new Date().toISOString() }
+          })
         });
-        hideLoading();
-
-        if (res && res.status === "ok") {
-          votedWorks.add(workId);
-          showAlert("심사 완료!", "평가가 정상적으로 등록되었습니다.", "⭐");
-          await refreshStageData();
+        const json = await res.json();
+        setLoading(false);
+        if (json.status === "ok") {
+          votedSet.add(wid);
+          openModal("심사 완료!", "평가가 등록되었습니다.", "⭐");
+          await loadStage();
         } else {
-          showAlert("심사 실패", res?.message || "평가 등록 중 오류가 발생했습니다.", "❌");
+          openModal("오류", json.message || "평가 등록 실패", "❌");
         }
-      } catch (err) {
-        hideLoading();
-        showAlert("통신 오류", err.message, "⚠️");
+      } catch (e) {
+        setLoading(false);
+        openModal("통신 오류", e.message, "⚠️");
       }
     }
 
-    function renderHallOfFame(works, evaluations) {
-      const container = document.getElementById("hallOfFameList");
+    function renderRank(works, evals) {
+      const box = document.getElementById("rankList");
       if (!works.length) {
-        container.innerHTML = `<div class="text-center py-12 text-slate-400">출품된 작품이 없습니다.</div>`;
+        box.innerHTML = `<div class="text-center py-10 text-slate-400">출품된 작품이 없습니다.</div>`;
         return;
       }
-
-      const ranked = works.map(w => {
-        const workEvals = evaluations.filter(ev => ev.workId === w.id);
-        let totalScore = 0;
-        const stickerMap = {};
-        workEvals.forEach(ev => {
-          Object.values(ev.scores || {}).forEach(val => {
-            totalScore += Number(val) || 0;
-          });
-          (ev.stickers || []).forEach(st => {
-            stickerMap[st] = (stickerMap[st] || 0) + 1;
-          });
+      const list = works.map(w => {
+        const we = evals.filter(e => e.workId === w.id);
+        let sum = 0;
+        const sm = {};
+        we.forEach(e => {
+          Object.values(e.scores || {}).forEach(v => sum += Number(v) || 0);
+          (e.stickers || []).forEach(s => sm[s] = (sm[s] || 0) + 1);
         });
-        return { ...w, totalScore, evalCount: workEvals.length, stickerMap };
-      }).sort((a, b) => b.totalScore - a.totalScore);
+        return { ...w, sum, cnt: we.length, sm };
+      }).sort((a, b) => b.sum - a.sum);
 
-      container.innerHTML = ranked.map((w, idx) => {
-        const rank = idx + 1;
-        let medal = `${rank}위`;
-        let borderClass = "border-slate-700";
-        if (rank === 1) { medal = "👑 1위 · 제1대 복면작가왕"; borderClass = "border-amber-400 shadow-lg shadow-amber-500/20"; }
-        else if (rank === 2) { medal = "🥈 2위"; borderClass = "border-slate-300/60"; }
-        else if (rank === 3) { medal = "🥉 3위"; borderClass = "border-amber-700/80"; }
-
-        const stickerBadges = Object.entries(w.stickerMap)
-          .map(([st, cnt]) => `<span class="px-2.5 py-0.5 bg-indigo-500/20 text-indigo-200 rounded-full text-xs font-bold">${st} ×${cnt}</span>`)
-          .join(" ");
-
+      box.innerHTML = list.map((w, idx) => {
+        const r = idx + 1;
+        const medal = r === 1 ? "👑 1위 · 제1대 복면작가왕" : r === 2 ? "🥈 2위" : r === 3 ? "🥉 3위" : `${r}위`;
+        const badges = Object.entries(w.sm).map(([k, v]) => `<span class="px-2 py-0.5 bg-indigo-500/20 text-indigo-200 rounded-full text-xs">${k} ×${v}</span>`).join(" ");
         return `
-          <div class="card-glass rounded-2xl p-6 border-2 ${borderClass}">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <span class="px-3.5 py-1 bg-amber-500/20 text-amber-300 rounded-full text-sm font-black">
-                ${medal}
-              </span>
-              <div class="text-right flex flex-wrap items-center gap-2">
-                <span class="text-xs text-slate-400">총점 <strong class="text-amber-300 text-base">${w.totalScore}점</strong> (${w.evalCount}명 심사)</span>
-                <span class="px-3 py-1 bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 rounded-lg text-sm font-black">
-                  정체 공개: ${escapeHtml(w.grade)}학년 ${escapeHtml(w.classNum)}반 ${escapeHtml(w.studentNum)}번 ${escapeHtml(w.author)}
-                </span>
+          <div class="glass rounded-2xl p-5 border-2 ${r===1?"border-amber-400":"border-slate-700"}">
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+              <span class="px-3 py-1 bg-amber-500/20 text-amber-300 rounded-full text-sm font-black">${medal}</span>
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-slate-300">총점 <b class="text-amber-300 text-base">${w.sum}점</b> (${w.cnt}명)</span>
+                <span class="px-3 py-1 bg-emerald-500/20 text-emerald-300 rounded-lg text-sm font-black">${esc(w.grade)}학년 ${esc(w.classNum)}반 ${esc(w.studentNum)}번 ${esc(w.author)}</span>
               </div>
             </div>
-            <h3 class="text-xl font-black text-white mb-2">${escapeHtml(w.title)}</h3>
-            <p class="text-slate-300 text-sm leading-relaxed whitespace-pre-wrap bg-slate-900/60 p-4 rounded-xl mb-3">${escapeHtml(w.content)}</p>
-            ${stickerBadges ? `<div class="flex flex-wrap gap-1.5">${stickerBadges}</div>` : ""}
-          </div>
-        `;
+            <h3 class="text-xl font-black mb-2">${esc(w.title)}</h3>
+            <p class="text-sm text-slate-300 whitespace-pre-wrap bg-slate-900/70 p-4 rounded-xl mb-2">${esc(w.content)}</p>
+            <div>${badges}</div>
+          </div>`;
       }).join("");
-    }
-
-    function escapeHtml(str) {
-      if (!str) return "";
-      return String(str)
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
-        .replace(/"/g, """)
-        .replace(/'/g, "'");
     }
   </script>
 </body>
