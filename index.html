@@ -138,7 +138,8 @@
 
       <div id="sec3" class="hidden">
         <div class="card center">
-          <h2 class="gold">3단계: 복면 해제 및 결과 발표</h2>
+          <h2 class="gold">3단계: 복면 해제! 명예의 전당 TOP 5</h2>
+          <p class="sub" style="margin:0;">상위 5명의 작품과 정체만 공개됩니다.</p>
         </div>
         <div id="rankList"></div>
       </div>
@@ -303,7 +304,6 @@
       byId("titleLabel").textContent = st.title || "우리 반 글쓰기 대회";
       byId("topicLabel").textContent = st.topic || "자유 주제";
 
-      // 자동 새로고침(silent) 중에는 단계가 바뀌었을 때만 화면을 다시 그림 (심사 중 선택 초기화 방지)
       const phaseChanged = (lastPhase !== phase);
       lastPhase = phase;
 
@@ -330,7 +330,7 @@
           renderBlind(works, st.criteria || ["주제 전달력", "표현의 참신함", "공감과 감동"]);
         }
       } else {
-        byId("phaseBadge").textContent = "3단계: 결과 발표";
+        byId("phaseBadge").textContent = "3단계: 결과 발표 (TOP 5)";
         byId("sec1").classList.add("hidden");
         byId("sec2").classList.add("hidden");
         byId("sec3").classList.remove("hidden");
@@ -554,10 +554,13 @@
         return Object.assign({}, w, { sum: sum, cnt: we.length, sm: sm });
       }).sort(function(a, b) {
         return b.sum - a.sum;
-      });
+      }).slice(0, 5);
 
       list.forEach(function(w, idx) {
         const card = makeEl("div", "card");
+        if (idx === 0) {
+          card.style.border = "2px solid #fbbf24";
+        }
         const headText = (idx + 1) + "위 - " + w.grade + "학년 " + w.classNum + "반 " + w.studentNum + "번 " + w.author + " (총점 " + w.sum + "점 / " + w.cnt + "명)";
         const head = makeEl("div", "gold", headText);
         head.style.fontWeight = "bold";
