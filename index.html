@@ -26,6 +26,7 @@
       cursor: pointer; border: none; border-radius: 8px;
       padding: 12px 16px; font-weight: bold; font-size: 15px;
     }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-main { width: 100%; background: #f59e0b; color: #111827; }
     .btn-sub { background: #374151; color: #fff; padding: 8px 12px; font-size: 13px; }
     .btn-blue { width: 100%; background: #4f46e5; color: #fff; margin-top: 10px; }
@@ -62,7 +63,6 @@
 <body>
   <div class="wrap">
     <div id="lobbyView" class="card center" style="margin-top: 40px; padding: 36px 24px;">
-      <!-- 황금 가면 & 깃털펜 일러스트 (순수 SVG 벡터 그림) -->
       <svg width="140" height="96" viewBox="0 0 140 96" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin: 0 auto 12px auto; display: block;">
         <circle cx="70" cy="48" r="44" fill="#111827" stroke="#f59e0b" stroke-width="2" />
         <path d="M26 42 C36 26, 56 26, 70 34 C84 26, 104 26, 114 42 C110 62, 92 70, 70 60 C48 70, 30 62, 26 42 Z" fill="#fbbf24" stroke="#fef08a" stroke-width="2"/>
@@ -94,7 +94,6 @@
       </div>
 
       <div id="sec1" class="card hidden">
-        <!-- 출품 입력 폼 -->
         <div id="submitFormBox">
           <h3 class="gold">1단계: 글 출품하기</h3>
           <p class="sub">심사 중에는 학년, 반, 번호, 이름이 가려집니다.</p>
@@ -123,7 +122,6 @@
           <button type="button" id="submitWorkBtn" class="btn-main">무대에 출품하기</button>
         </div>
 
-        <!-- 출품 완료 후 대기 화면 -->
         <div id="submitDoneBox" class="wait-box hidden">
           <h2 class="green" style="margin-bottom:12px;">출품이 완료되었습니다.</h2>
           <p class="sub" style="font-size:16px; color:#e5e7eb; margin-bottom:20px;">
@@ -141,8 +139,13 @@
 
       <div id="sec2" class="hidden">
         <div class="card">
-          <h3 style="color:#a5b4fc;">2단계: 블라인드 심사</h3>
-          <p class="sub" style="margin:0;">사진을 클릭하면 확대 및 축소하여 자세히 읽을 수 있습니다.</p>
+          <div class="row">
+            <div>
+              <h3 style="color:#a5b4fc; margin-bottom:4px;">2단계: 블라인드 심사</h3>
+              <p class="sub" style="margin:0;">사진을 클릭하면 확대 및 축소하여 자세히 읽을 수 있습니다.</p>
+            </div>
+            <span id="evalProgressBadge" class="badge">심사 진행: 0 / 0편</span>
+          </div>
         </div>
         <div id="blindList"></div>
       </div>
@@ -173,10 +176,12 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbw0gensqXdsU70-JA7oZd13i2_xJgIXnAl87zFCoJLk8qjXtEUSMvWdlj7r9ehJmtu7Og/exec";
     const MASKS = ["황금 가면", "신비한 달빛", "불타는 열정", "고독한 천재", "우주최강 펜촉", "새벽감성 올빼미", "전설의 만년필", "은하수 이야기꾼", "상상력 대마왕", "비밀의 도서관장"];
     const STICKERS = ["최고예요", "감동이에요", "유쾌해요", "참신해요", "필력대박"];
+    const ACTIVE_ROOM_KEY = "bw_active_room";
 
     let roomId = "";
     let dataCache = null;
     let votedSet = new Set();
+    let sendingSet = new Set();
     let scoreMap = {};
     let stickerMap = {};
     let uploadedImgData = "";
@@ -194,6 +199,50 @@
       if (className) el.className = className;
       if (text !== undefined && text !== null) el.textContent = text;
       return el;
+    }
+
+    // 동일 기기 상태 저장 및 복원 (튕김/새로고침 중복 투표 방지)
+    function storageKey(code) {
+      return "bw_state_" + code;
+    }
+
+    function saveRoomState() {
+      if (!roomId) return;
+      try {
+        const payload = {
+          hasSubmitted: hasSubmitted,
+          voted: Array.from(votedSet),
+          scores: scoreMap,
+          stickers: stickerMap
+        };
+        localStorage.setItem(storageKey(roomId), JSON.stringify(payload));
+        localStorage.setItem(ACTIVE_ROOM_KEY, roomId);
+      } catch (e) {}
+    }
+
+    function restoreRoomState(code) {
+      votedSet = new Set();
+      sendingSet = new Set();
+      scoreMap = {};
+      stickerMap = {};
+      hasSubmitted = false;
+      try {
+        const raw = localStorage.getItem(storageKey(code));
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          hasSubmitted = Boolean(parsed.hasSubmitted);
+          if (Array.isArray(parsed.voted)) {
+            votedSet = new Set(parsed.voted);
+          }
+          if (parsed.scores && typeof parsed.scores === "object") {
+            scoreMap = parsed.scores;
+          }
+          if (parsed.stickers && typeof parsed.stickers === "object") {
+            stickerMap = parsed.stickers;
+          }
+        }
+      } catch (e) {}
     }
 
     function compressImage(file, callback) {
@@ -263,14 +312,14 @@
       }
     }
 
-    async function enterStage() {
-      const code = byId("roomInput").value.trim().toUpperCase();
+    async function enterStage(presetCode) {
+      const code = (presetCode || byId("roomInput").value).trim().toUpperCase();
       if (!code) {
         byId("lobbyMsg").textContent = "무대 코드를 입력해 주세요.";
         return;
       }
       roomId = code;
-      hasSubmitted = false;
+      restoreRoomState(code);
       lastPhase = null;
       await loadStage(true, false);
     }
@@ -287,10 +336,12 @@
         if (!json || json.status !== "ok") {
           if (!silent) {
             byId("lobbyMsg").textContent = (json && json.message) || "존재하지 않는 무대 코드입니다.";
+            try { localStorage.removeItem(ACTIVE_ROOM_KEY); } catch (e) {}
           }
           return;
         }
         if (first) {
+          saveRoomState();
           byId("lobbyMsg").textContent = "";
           byId("lobbyView").classList.add("hidden");
           byId("stageView").classList.remove("hidden");
@@ -337,6 +388,7 @@
         byId("sec1").classList.add("hidden");
         byId("sec2").classList.remove("hidden");
         byId("sec3").classList.add("hidden");
+        updateEvalProgress(works);
         if (!silent || phaseChanged) {
           renderBlind(works, st.criteria || ["주제 전달력", "표현의 참신함", "공감과 감동"]);
         }
@@ -349,6 +401,15 @@
           renderRank(works, evals);
         }
       }
+    }
+
+    function updateEvalProgress(works) {
+      const total = works.length;
+      let doneCount = 0;
+      works.forEach(function(w) {
+        if (votedSet.has(w.id)) doneCount += 1;
+      });
+      byId("evalProgressBadge").textContent = "심사 진행: " + doneCount + " / " + total + "편";
     }
 
     async function submitWork() {
@@ -382,6 +443,7 @@
           byId("inContent").value = "";
           clearImage();
           hasSubmitted = true;
+          saveRoomState();
           await loadStage(false, false);
         } else {
           alert(json.message || "출품 실패");
@@ -421,16 +483,21 @@
     function renderBlind(works, criteria) {
       const box = byId("blindList");
       box.innerHTML = "";
+      updateEvalProgress(works);
       if (!works.length) {
         box.appendChild(makeEl("div", "card center", "출품된 작품이 없습니다."));
         return;
       }
       works.forEach(function(w, idx) {
         const done = votedSet.has(w.id);
+        const sending = sendingSet.has(w.id);
         const sc = scoreMap[w.id] || {};
         const stk = stickerMap[w.id] || [];
 
         const card = makeEl("div", "card");
+        if (done) {
+          card.style.borderColor = "#10b981";
+        }
         const maskName = MASKS[idx % MASKS.length];
         card.appendChild(makeEl("span", "badge", "복면작가 " + (idx + 1) + "호 - " + maskName));
 
@@ -452,10 +519,11 @@
             const cls = sc[ci] === n ? "s-btn active" : "s-btn";
             const b = makeEl("button", cls, String(n));
             b.type = "button";
-            b.disabled = done;
+            b.disabled = done || sending;
             b.addEventListener("click", function() {
               if (!scoreMap[w.id]) scoreMap[w.id] = {};
               scoreMap[w.id][ci] = n;
+              saveRoomState();
               renderBlind(works, criteria);
             });
             btnWrap.appendChild(b);
@@ -469,7 +537,7 @@
           const cls = stk.includes(s) ? "stk-btn active" : "stk-btn";
           const sb = makeEl("button", cls, s);
           sb.type = "button";
-          sb.disabled = done;
+          sb.disabled = done || sending;
           sb.addEventListener("click", function() {
             if (!stickerMap[w.id]) stickerMap[w.id] = [];
             const pos = stickerMap[w.id].indexOf(s);
@@ -478,6 +546,7 @@
             } else {
               stickerMap[w.id].push(s);
             }
+            saveRoomState();
             renderBlind(works, criteria);
           });
           stkWrap.appendChild(sb);
@@ -485,15 +554,16 @@
         card.appendChild(stkWrap);
 
         if (done) {
-          const doneMsg = makeEl("div", "", "평가 완료");
+          const doneMsg = makeEl("div", "", "평가 완료 (이 기기에서 제출됨)");
           doneMsg.style.color = "#34d399";
           doneMsg.style.fontWeight = "bold";
           doneMsg.style.textAlign = "center";
-          doneMsg.style.marginTop = "10px";
+          doneMsg.style.marginTop = "12px";
           card.appendChild(doneMsg);
         } else {
-          const evBtn = makeEl("button", "btn-blue", "평가 제출하기");
+          const evBtn = makeEl("button", "btn-blue", sending ? "평가 제출 중..." : "평가 제출하기");
           evBtn.type = "button";
+          evBtn.disabled = sending;
           evBtn.addEventListener("click", function() {
             sendEval(w.id);
           });
@@ -505,6 +575,9 @@
     }
 
     async function sendEval(wid) {
+      if (votedSet.has(wid) || sendingSet.has(wid)) {
+        return;
+      }
       const criteria = dataCache.settings.criteria || ["주제 전달력", "표현의 참신함", "공감과 감동"];
       const sc = scoreMap[wid] || {};
       const scoresObj = {};
@@ -515,6 +588,10 @@
         }
         scoresObj[criteria[i]] = sc[i];
       }
+
+      sendingSet.add(wid);
+      renderBlind(dataCache.works || [], criteria);
+
       try {
         const payload = {
           action: "addEvaluation",
@@ -535,11 +612,17 @@
         const json = await res.json();
         if (json.status === "ok") {
           votedSet.add(wid);
-          alert("평가가 등록되었습니다!");
+          saveRoomState();
           await loadStage(false, false);
+        } else {
+          alert(json.message || "평가 등록에 실패했습니다.");
+          renderBlind(dataCache.works || [], criteria);
         }
       } catch (e) {
         alert("통신 오류: " + e.message);
+        renderBlind(dataCache.works || [], criteria);
+      } finally {
+        sendingSet.delete(wid);
       }
     }
 
@@ -596,7 +679,9 @@
       });
     }
 
-    byId("enterBtn").addEventListener("click", enterStage);
+    byId("enterBtn").addEventListener("click", function() {
+      enterStage();
+    });
     byId("roomInput").addEventListener("keyup", function(e) {
       if (e.key === "Enter") enterStage();
     });
@@ -607,12 +692,14 @@
       stopPolling();
       roomId = "";
       hasSubmitted = false;
+      try { localStorage.removeItem(ACTIVE_ROOM_KEY); } catch (e) {}
       byId("stageView").classList.add("hidden");
       byId("lobbyView").classList.remove("hidden");
     });
 
     byId("writeMoreBtn").addEventListener("click", function() {
       hasSubmitted = false;
+      saveRoomState();
       byId("submitDoneBox").classList.add("hidden");
       byId("submitFormBox").classList.remove("hidden");
     });
@@ -650,6 +737,17 @@
     byId("closeViewerBtn").addEventListener("click", function() {
       byId("imgViewer").classList.add("hidden");
     });
+
+    // 페이지 접속 시 이전에 참여 중이던 무대가 있으면 자동 복원
+    (function initRestore() {
+      try {
+        const savedRoom = localStorage.getItem(ACTIVE_ROOM_KEY);
+        if (savedRoom) {
+          byId("roomInput").value = savedRoom;
+          enterStage(savedRoom);
+        }
+      } catch (e) {}
+    })();
   </script>
 </body>
 </html>
